@@ -1,8 +1,8 @@
 # Veloura Development Progress
 
 ## Current Status
-- **Current Phase:** Phase 04 — UI/UX Design System (Completed, PR pending)
-- **Next Phase:** Phase 05 — Customer Storefront
+- **Current Phase:** Phase 05 — Customer Storefront (Completed, PR pending)
+- **Next Phase:** Phase 06 — Product Management System
 
 ---
 
@@ -36,7 +36,7 @@
   - Documented auth & RBAC in `docs/authentication-and-authorization.md`.
 
 ### Phase 04: UI/UX Design System
-- **Status:** Completed (Ready for PR)
+- **Status:** Completed (`PR #4` open)
 - **Summary:**
   - Configured Veloura luxury cosmetics palette (warm ivory, soft beige, champagne, charcoal, muted rose, gold) in `src/app/globals.css`.
   - Configured `Cormorant Garamond` + `Plus Jakarta Sans` typography and `sonner` `<Toaster />` in `src/app/layout.tsx`.
@@ -44,10 +44,20 @@
   - Built shared components in `src/components/shared/`: `PriceDisplay` (BDT), `ProductCard` & `ProductCardSkeleton`, `Breadcrumbs`, `Pagination`, `EmptyState`, `ErrorState`, `ConfirmDialog`.
   - Documented design tokens and components in `docs/ui-design-system.md`.
 
+### Phase 05: Customer Storefront
+- **Status:** Completed (Ready for PR)
+- **Summary:**
+  - Implemented database-backed storefront service (`src/lib/services/storefront.ts`).
+  - Built responsive `StorefrontHeader`, `StorefrontFooter`, and `(storefront)/layout.tsx`.
+  - Built dynamic homepage (`(storefront)/page.tsx`) with announcement bar, hero, categories, featured, best sellers, new arrivals, promo banner, and brands.
+  - Built `/shop` with category, brand, price, skin type, stock, search, sorting, and pagination.
+  - Built `/products/[slug]` with gallery, pricing, discount %, ingredients, benefits, usage, approved reviews, related products, and JSON-LD `Product` structured data.
+  - Built `/about`, `/contact`, `/faq`, `/shipping-policy`, `/return-policy`, `/privacy-policy`, `/terms`, plus `sitemap.ts` and `robots.ts`.
+
 ---
 
 ## Pending Phases
-- Phase 05: Customer Storefront
+- Phase 06: Product Management System
 - Phase 05: Customer Storefront
 - Phase 06–21: Product Management, Cart/Wishlist, Checkout, COD Payment, Orders, Inventory, Customers, Coupons, Reviews, Admin Dashboard, CMS, Notifications, Reports, Security, Testing, Deployment.
 
