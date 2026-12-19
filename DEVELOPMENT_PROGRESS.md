@@ -1,8 +1,8 @@
 # Veloura Development Progress
 
 ## Current Status
-- **Current Phase:** Phase 10 — Order Management (Completed, PR pending)
-- **Next Phase:** Phase 11 — Inventory and Import Management
+- **Current Phase:** Phase 11 — Inventory and Import Management (Completed, PR pending)
+- **Next Phase:** Phase 12 — Customer Management
 
 ---
 
@@ -67,7 +67,13 @@
 - **Status:** Completed (`PR #9` open)
 
 ### Phase 10: Order Management
+- **Status:** Completed (`PR #10` open)
+
+### Phase 11: Inventory and Import Management
 - **Status:** Completed (Ready for PR)
+- **Summary:**
+  - Added `/api/suppliers` and `/api/inventory` with batch tracking, configurable expiry warnings, low-stock alerts, negative-stock prevention, and `inventory_movements` audit trail.
+  - Built `/admin/inventory` (`InventoryManager`), `/admin/suppliers`, and `docs/inventory-management.md`.
 - **Summary:**
   - Implemented controlled order state machine (`src/modules/orders/order-state.ts`) with stock restoration on `CANCELLED` / `RETURNED`.
   - Built `/api/orders` & `/api/orders/[id]` enforcing customer order privacy and admin courier/tracking/status updates.

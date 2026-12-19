@@ -1,5 +1,9 @@
 # Changelog
 
+## Phase 11 — Inventory and Import Management
+- Added `/api/suppliers` and `/api/inventory` for batch tracking, expiry warnings, low-stock alerts, and stock movement history.
+- Built `/admin/inventory`, `/admin/suppliers`, and `docs/inventory-management.md`.
+
 ## Phase 10 — Order Management
 - Added controlled order state transitions (`src/modules/orders/order-state.ts`) and automatic stock restoration on cancellation/return.
 - Added `/api/orders` and `/api/orders/[id]` with strict customer privacy and admin management.
