@@ -1,8 +1,8 @@
 # Veloura Development Progress
 
 ## Current Status
-- **Current Phase:** Phase 06 — Product Management System (Completed, PR pending)
-- **Next Phase:** Phase 07 — Shopping Cart and Wishlist
+- **Current Phase:** Phase 07 — Shopping Cart and Wishlist (Completed, PR pending)
+- **Next Phase:** Phase 08 — Checkout and Order Creation
 
 ---
 
@@ -55,7 +55,14 @@
   - Built `/about`, `/contact`, `/faq`, `/shipping-policy`, `/return-policy`, `/privacy-policy`, `/terms`, plus `sitemap.ts` and `robots.ts`.
 
 ### Phase 06: Product Management System
+- **Status:** Completed (`PR #6` open)
+
+### Phase 07: Shopping Cart and Wishlist
 - **Status:** Completed (Ready for PR)
+- **Summary:**
+  - Added server-side cart validation (`/api/cart/validate`) and authenticated wishlist API (`/api/wishlist`).
+  - Built `CartProvider` context (`localStorage` guest persistence + live badge count), `/cart` page, and `/account/wishlist` page.
+  - Wired `StorefrontHeader` and `ProductActions` to live cart & wishlist operations.
 - **Summary:**
   - Implemented image storage abstraction (`src/lib/services/image-storage.ts`) with JPEG/PNG/WebP & 5 MB validation and Cloudinary boundary (`src/app/api/uploads/route.ts`).
   - Added audit log helper (`src/lib/services/audit.ts`).
