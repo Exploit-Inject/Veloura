@@ -1,5 +1,11 @@
 # Changelog
 
+## Phase 06 — Product Management System
+- Added Cloudinary-ready image storage abstraction (`src/lib/services/image-storage.ts`) and `/api/uploads` with MIME/size validation.
+- Added `/api/categories`, `/api/brands`, `/api/products`, and `/api/products/[id]` with RBAC and duplicate SKU/slug protection.
+- Added `/api/products/csv` for template download, export, and validated bulk import.
+- Built `AdminShell` and `/admin/products`, `/admin/categories`, and `/admin/brands` management pages.
+
 ## Phase 05 — Customer Storefront
 - Added MongoDB-backed storefront data service (`src/lib/services/storefront.ts`).
 - Built storefront layout, responsive header with search & mobile drawer, and footer.
