@@ -1,5 +1,11 @@
 # Changelog
 
+## Phases 15–18 — Admin Dashboard, Settings, Notifications & Reports
+- Upgraded `/admin/dashboard` to real MongoDB metrics and recent orders.
+- Added `/api/settings` and `/admin/settings` for shipping and support config.
+- Added `/api/notifications`, `/api/contact`, and interactive `/contact` form.
+- Added `/api/reports` (CSV & JSON) and `/admin/reports` distinguishing collected COD revenue vs total order value.
+
 ## Phases 12–14 — Customers, Coupons & Promotions, Reviews & Ratings
 - Added `/api/customers` and `/admin/customers` with order count and total spending aggregation.
 - Added `/api/coupons`, `/api/banners`, `/admin/coupons`, and `/admin/banners`.

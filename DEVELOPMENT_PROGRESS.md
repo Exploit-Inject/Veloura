@@ -1,8 +1,8 @@
 # Veloura Development Progress
 
 ## Current Status
-- **Current Phase:** Phases 12–14 — Customers, Coupons, Banners & Reviews (Completed, PR pending)
-- **Next Phase:** Phases 15–18 — Admin Dashboard Analytics, CMS, Notifications & Reports
+- **Current Phase:** Phases 15–18 — Admin Dashboard Analytics, Settings, Notifications & Reports (Completed, PR pending)
+- **Next Phase:** Phases 19–21 — Security, Testing & QA, Deployment Preparation
 
 ---
 
@@ -73,7 +73,15 @@
 - **Status:** Completed (`PR #11` open)
 
 ### Phases 12–14: Customer Management, Coupons & Promotions, Reviews & Ratings
+- **Status:** Completed (`PR #12` open)
+
+### Phases 15–18: Admin Dashboard, Settings, Notifications & Reports
 - **Status:** Completed (Ready for PR)
+- **Summary:**
+  - Phase 15: Upgraded `/admin/dashboard` with live MongoDB aggregations (collected revenue, order counts, customer/product counts, low-stock count, recent orders).
+  - Phase 16: Added `/api/settings` & `/admin/settings` for shipping charges and support configuration.
+  - Phase 17: Added `/api/notifications`, `/api/contact`, and interactive `/contact` inquiry form.
+  - Phase 18: Added `/api/reports` (JSON & CSV export distinguishing collected COD revenue vs order value) and `/admin/reports`.
 - **Summary:**
   - Phase 12: Implemented `/api/customers` (with order count & spending aggregation) and `/admin/customers`.
   - Phase 13: Implemented `/api/coupons`, `/api/banners`, `/admin/coupons`, and `/admin/banners`.
