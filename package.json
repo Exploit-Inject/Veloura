@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "test": "node --experimental-strip-types --test tests/core.test.ts",
     "bootstrap:admin": "node --env-file=.env scripts/bootstrap-super-admin.mjs"
   },
   "dependencies": {
