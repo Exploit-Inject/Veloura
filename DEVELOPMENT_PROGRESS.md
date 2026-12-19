@@ -1,8 +1,8 @@
 # Veloura Development Progress
 
 ## Current Status
-- **Current Phase:** Phase 08 — Checkout and Order Creation (Completed, PR pending)
-- **Next Phase:** Phase 09 — Payment Architecture and COD
+- **Current Phase:** Phase 09 — Payment Architecture and COD (Completed, PR pending)
+- **Next Phase:** Phase 10 — Order Management
 
 ---
 
@@ -61,7 +61,14 @@
 - **Status:** Completed (`PR #7` open)
 
 ### Phase 08: Checkout and Order Creation
+- **Status:** Completed (`PR #8` open)
+
+### Phase 09: Payment Architecture and COD
 - **Status:** Completed (Ready for PR)
+- **Summary:**
+  - Created payment provider abstraction (`src/modules/payments/payment-provider.ts`) with `COD` (`ACTIVE`), `SSLCOMMERZ` (`NOT_CONFIGURED`), `STRIPE` (`NOT_CONFIGURED`).
+  - Implemented `PATCH /api/orders/[id]/payment` for authorized COD collection & refund status updates with audit logging.
+  - Documented payment architecture in `docs/payment-architecture.md`.
 - **Summary:**
   - Created central shipping config (`src/config/shipping.ts`) supporting Inside Dhaka / Outside Dhaka rates and DB-configurable settings.
   - Created Zod checkout schema (`src/lib/validations/checkout.ts`) and `/api/checkout` with atomic stock reservation (`findOneAndUpdate`), rollback on failure, idempotency protection, server-side coupon & total calculation, and `orders` / `payments` / `inventory_movements` / `notifications` creation.
