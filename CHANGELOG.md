@@ -1,5 +1,10 @@
 # Changelog
 
+## Phase 10 — Order Management
+- Added controlled order state transitions (`src/modules/orders/order-state.ts`) and automatic stock restoration on cancellation/return.
+- Added `/api/orders` and `/api/orders/[id]` with strict customer privacy and admin management.
+- Built `/admin/orders` with printable invoice view and `/account/orders` for customer tracking.
+
 ## Phase 09 — Payment Architecture and COD
 - Added extensible payment provider abstraction (`src/modules/payments/payment-provider.ts`).
 - Added `PATCH /api/orders/[id]/payment` for authorized COD payment collection and refund status tracking.
