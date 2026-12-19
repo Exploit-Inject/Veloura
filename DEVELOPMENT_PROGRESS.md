@@ -1,8 +1,8 @@
 # Veloura Development Progress
 
 ## Current Status
-- **Current Phase:** Phase 11 — Inventory and Import Management (Completed, PR pending)
-- **Next Phase:** Phase 12 — Customer Management
+- **Current Phase:** Phases 12–14 — Customers, Coupons, Banners & Reviews (Completed, PR pending)
+- **Next Phase:** Phases 15–18 — Admin Dashboard Analytics, CMS, Notifications & Reports
 
 ---
 
@@ -70,7 +70,14 @@
 - **Status:** Completed (`PR #10` open)
 
 ### Phase 11: Inventory and Import Management
+- **Status:** Completed (`PR #11` open)
+
+### Phases 12–14: Customer Management, Coupons & Promotions, Reviews & Ratings
 - **Status:** Completed (Ready for PR)
+- **Summary:**
+  - Phase 12: Implemented `/api/customers` (with order count & spending aggregation) and `/admin/customers`.
+  - Phase 13: Implemented `/api/coupons`, `/api/banners`, `/admin/coupons`, and `/admin/banners`.
+  - Phase 14: Implemented `/api/reviews`, `/api/reviews/[id]` (verified-purchase detection + moderation), and `/admin/reviews`.
 - **Summary:**
   - Added `/api/suppliers` and `/api/inventory` with batch tracking, configurable expiry warnings, low-stock alerts, negative-stock prevention, and `inventory_movements` audit trail.
   - Built `/admin/inventory` (`InventoryManager`), `/admin/suppliers`, and `docs/inventory-management.md`.
