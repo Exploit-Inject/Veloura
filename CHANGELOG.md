@@ -1,5 +1,10 @@
 # Changelog
 
+## Phase 09 — Payment Architecture and COD
+- Added extensible payment provider abstraction (`src/modules/payments/payment-provider.ts`).
+- Added `PATCH /api/orders/[id]/payment` for authorized COD payment collection and refund status tracking.
+- Added `docs/payment-architecture.md`.
+
 ## Phase 08 — Checkout and Order Creation
 - Added central shipping configuration (`src/config/shipping.ts`) and checkout Zod validation (`src/lib/validations/checkout.ts`).
 - Implemented `/api/checkout` with atomic stock reservation, idempotency protection, and COD order creation.
