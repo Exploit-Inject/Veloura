@@ -1,33 +1,58 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Heart, Minus, Plus, ShoppingBag } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { useCart } from "@/components/storefront/cart-provider";
 
 interface ProductActionsProps {
+  productId: string;
   productName: string;
+  unitPrice: number;
   stockQuantity: number;
 }
 
 export function ProductActions({
+  productId,
   productName,
+  unitPrice,
   stockQuantity,
 }: ProductActionsProps) {
+  const router = useRouter();
+  const { addItem } = useCart();
   const [qty, setQty] = useState(1);
   const outOfStock = stockQuantity <= 0;
   const maxQty = Math.max(1, stockQuantity);
 
   function handleAddToCart() {
+    addItem(productId, qty, unitPrice);
     toast.success(`Added ${qty} × ${productName} to cart.`);
   }
 
   function handleBuyNow() {
-    toast.info("Checkout flow will be enabled in Phase 08.");
+    addItem(productId, qty, unitPrice);
+    router.push("/checkout");
   }
 
-  function handleWishlist() {
-    toast.success(`${productName} saved to wishlist.`);
+  async function handleWishlist() {
+    const res = await fetch("/api/wishlist", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ productId }),
+    });
+    if (res.status === 401) {
+      toast.info("Please sign in to save items to your wishlist.");
+      router.push("/login");
+      return;
+    }
+    const data = (await res.json()) as { saved?: boolean; message?: string };
+    if (res.ok) {
+      toast.success(data.message ?? "Wishlist updated.");
+    } else {
+      toast.error("Unable to update wishlist.");
+    }
   }
 
   return (

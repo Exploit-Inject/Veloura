@@ -1,3 +1,4 @@
+import { CartProvider } from "@/components/storefront/cart-provider";
 import { StorefrontFooter } from "@/components/storefront/footer";
 import { StorefrontHeader } from "@/components/storefront/header";
 
@@ -7,10 +8,12 @@ export default function StorefrontLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <div className="flex min-h-screen flex-col bg-background text-foreground">
-      <StorefrontHeader />
-      <div className="flex-1">{children}</div>
-      <StorefrontFooter />
-    </div>
+    <CartProvider>
+      <div className="flex min-h-screen flex-col bg-background text-foreground">
+        <StorefrontHeader />
+        <div className="flex-1">{children}</div>
+        <StorefrontFooter />
+      </div>
+    </CartProvider>
   );
 }
