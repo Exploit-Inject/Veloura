@@ -1,5 +1,11 @@
 # Changelog
 
+## Phase 04 — UI/UX Design System
+- Applied Veloura luxury cosmetics theme tokens in `src/app/globals.css` and `Cormorant Garamond` + `Plus Jakarta Sans` fonts in `src/app/layout.tsx`.
+- Added `shadcn/ui` primitives (`select`, `dialog`, `alert-dialog`, `dropdown-menu`, `skeleton`, `sonner`, `sheet`).
+- Created reusable shared components in `src/components/shared/` (`price-display`, `product-card`, `breadcrumbs`, `pagination`, `empty-state`, `error-state`, `confirm-dialog`).
+- Documented design system in `docs/ui-design-system.md`.
+
 ## Phase 03 — Authentication and Authorization
 - Configured Better Auth `additionalFields` (`role`, `isActive`, `phone`) with `input: false` on `role` and `isActive` to prevent privilege escalation.
 - Added RBAC permissions matrix (`src/lib/permissions/rbac.ts`) and server-side guards (`src/lib/auth-server.ts`).

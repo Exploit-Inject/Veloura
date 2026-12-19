@@ -1,8 +1,8 @@
 # Veloura Development Progress
 
 ## Current Status
-- **Current Phase:** Phase 03 — Authentication and Authorization (Completed, PR pending)
-- **Next Phase:** Phase 04 — UI/UX Design System
+- **Current Phase:** Phase 04 — UI/UX Design System (Completed, PR pending)
+- **Next Phase:** Phase 05 — Customer Storefront
 
 ---
 
@@ -26,7 +26,7 @@
   - Documented database architecture in `docs/database-schema.md`, `docs/project-overview.md`, `docs/architecture.md`, `CONTRIBUTING.md`, and `CHANGELOG.md`.
 
 ### Phase 03: Authentication and Authorization
-- **Status:** Completed (Ready for PR)
+- **Status:** Completed (`PR #3` open)
 - **Summary:**
   - Configured Better Auth `additionalFields` (`role` with `input: false`, `isActive` with `input: false`, `phone`) and `inferAdditionalFields` on `authClient`.
   - Implemented RBAC permissions matrix (`SUPER_ADMIN`, `ADMIN`, `STAFF`, `CUSTOMER`) in `src/lib/permissions/rbac.ts` and server-side session/role/permission guards in `src/lib/auth-server.ts`.
@@ -35,10 +35,19 @@
   - Added controlled `SUPER_ADMIN` CLI bootstrap (`scripts/bootstrap-super-admin.mjs`, `npm run bootstrap:admin`).
   - Documented auth & RBAC in `docs/authentication-and-authorization.md`.
 
+### Phase 04: UI/UX Design System
+- **Status:** Completed (Ready for PR)
+- **Summary:**
+  - Configured Veloura luxury cosmetics palette (warm ivory, soft beige, champagne, charcoal, muted rose, gold) in `src/app/globals.css`.
+  - Configured `Cormorant Garamond` + `Plus Jakarta Sans` typography and `sonner` `<Toaster />` in `src/app/layout.tsx`.
+  - Installed `shadcn/ui` primitives (`select`, `dialog`, `alert-dialog`, `dropdown-menu`, `skeleton`, `sonner`, `sheet`).
+  - Built shared components in `src/components/shared/`: `PriceDisplay` (BDT), `ProductCard` & `ProductCardSkeleton`, `Breadcrumbs`, `Pagination`, `EmptyState`, `ErrorState`, `ConfirmDialog`.
+  - Documented design tokens and components in `docs/ui-design-system.md`.
+
 ---
 
 ## Pending Phases
-- Phase 04: UI/UX Design System
+- Phase 05: Customer Storefront
 - Phase 05: Customer Storefront
 - Phase 06–21: Product Management, Cart/Wishlist, Checkout, COD Payment, Orders, Inventory, Customers, Coupons, Reviews, Admin Dashboard, CMS, Notifications, Reports, Security, Testing, Deployment.
 
