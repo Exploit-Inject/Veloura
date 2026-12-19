@@ -1,5 +1,10 @@
 # Changelog
 
+## Phases 12–14 — Customers, Coupons & Promotions, Reviews & Ratings
+- Added `/api/customers` and `/admin/customers` with order count and total spending aggregation.
+- Added `/api/coupons`, `/api/banners`, `/admin/coupons`, and `/admin/banners`.
+- Added `/api/reviews`, `/api/reviews/[id]` with verified-purchase verification and moderation, and `/admin/reviews`.
+
 ## Phase 11 — Inventory and Import Management
 - Added `/api/suppliers` and `/api/inventory` for batch tracking, expiry warnings, low-stock alerts, and stock movement history.
 - Built `/admin/inventory`, `/admin/suppliers`, and `docs/inventory-management.md`.
