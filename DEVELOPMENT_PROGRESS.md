@@ -1,8 +1,8 @@
 # Veloura Development Progress
 
 ## Current Status
-- **Current Phase:** Phase 02 — Database Architecture (Completed, PR pending)
-- **Next Phase:** Phase 03 — Authentication and Authorization
+- **Current Phase:** Phase 03 — Authentication and Authorization (Completed, PR pending)
+- **Next Phase:** Phase 04 — UI/UX Design System
 
 ---
 
@@ -14,7 +14,7 @@
 - **Verification:** `npm run lint`, `npx tsc --noEmit`, `npm run build`, MongoDB `ping`, and Better Auth `/api/auth/ok` all passed.
 
 ### Phase 02: Database Architecture
-- **Status:** Completed (Ready for PR)
+- **Status:** Completed (`PR #2` open)
 - **Summary:**
   - Added `zod` for server-side schema validation.
   - Defined all 19 MongoDB collection names and domain enums in `src/constants/collections.ts`.
@@ -25,10 +25,19 @@
   - Updated `src/lib/auth.ts` with `usePlural: true` so Better Auth maps to `users`, `sessions`, `accounts`, `verifications`.
   - Documented database architecture in `docs/database-schema.md`, `docs/project-overview.md`, `docs/architecture.md`, `CONTRIBUTING.md`, and `CHANGELOG.md`.
 
+### Phase 03: Authentication and Authorization
+- **Status:** Completed (Ready for PR)
+- **Summary:**
+  - Configured Better Auth `additionalFields` (`role` with `input: false`, `isActive` with `input: false`, `phone`) and `inferAdditionalFields` on `authClient`.
+  - Implemented RBAC permissions matrix (`SUPER_ADMIN`, `ADMIN`, `STAFF`, `CUSTOMER`) in `src/lib/permissions/rbac.ts` and server-side session/role/permission guards in `src/lib/auth-server.ts`.
+  - Built customer `/login`, `/register`, protected `/account`, and `/api/account/profile` (`GET`, `PATCH`).
+  - Built `/admin/login`, `/admin`, and role-protected `/admin/dashboard`.
+  - Added controlled `SUPER_ADMIN` CLI bootstrap (`scripts/bootstrap-super-admin.mjs`, `npm run bootstrap:admin`).
+  - Documented auth & RBAC in `docs/authentication-and-authorization.md`.
+
 ---
 
 ## Pending Phases
-- Phase 03: Authentication and Authorization (RBAC, protected routes, SUPER_ADMIN bootstrap)
 - Phase 04: UI/UX Design System
 - Phase 05: Customer Storefront
 - Phase 06–21: Product Management, Cart/Wishlist, Checkout, COD Payment, Orders, Inventory, Customers, Coupons, Reviews, Admin Dashboard, CMS, Notifications, Reports, Security, Testing, Deployment.
