@@ -1,11 +1,13 @@
 import Link from "next/link";
 import {
+  BarChart3,
   Boxes,
   FolderTree,
   Image as ImageIcon,
   LayoutDashboard,
   MessageSquare,
   Package,
+  Settings,
   ShoppingCart,
   Tags,
   Ticket,
@@ -34,6 +36,8 @@ const ADMIN_NAV = [
   { label: "Coupons", href: "/admin/coupons", icon: Ticket },
   { label: "Banners", href: "/admin/banners", icon: ImageIcon },
   { label: "Reviews", href: "/admin/reviews", icon: MessageSquare },
+  { label: "Reports", href: "/admin/reports", icon: BarChart3 },
+  { label: "Settings", href: "/admin/settings", icon: Settings },
   { label: "Categories", href: "/admin/categories", icon: FolderTree },
   { label: "Brands", href: "/admin/brands", icon: Tags },
 ];
