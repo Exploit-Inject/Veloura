@@ -1,8 +1,8 @@
 # Veloura Development Progress
 
 ## Current Status
-- **Current Phase:** Phase 09 — Payment Architecture and COD (Completed, PR pending)
-- **Next Phase:** Phase 10 — Order Management
+- **Current Phase:** Phase 10 — Order Management (Completed, PR pending)
+- **Next Phase:** Phase 11 — Inventory and Import Management
 
 ---
 
@@ -64,7 +64,14 @@
 - **Status:** Completed (`PR #8` open)
 
 ### Phase 09: Payment Architecture and COD
+- **Status:** Completed (`PR #9` open)
+
+### Phase 10: Order Management
 - **Status:** Completed (Ready for PR)
+- **Summary:**
+  - Implemented controlled order state machine (`src/modules/orders/order-state.ts`) with stock restoration on `CANCELLED` / `RETURNED`.
+  - Built `/api/orders` & `/api/orders/[id]` enforcing customer order privacy and admin courier/tracking/status updates.
+  - Built `/admin/orders` (`OrderManager` with printable invoice) and `/account/orders` for customers.
 - **Summary:**
   - Created payment provider abstraction (`src/modules/payments/payment-provider.ts`) with `COD` (`ACTIVE`), `SSLCOMMERZ` (`NOT_CONFIGURED`), `STRIPE` (`NOT_CONFIGURED`).
   - Implemented `PATCH /api/orders/[id]/payment` for authorized COD collection & refund status updates with audit logging.

@@ -1,5 +1,11 @@
 import Link from "next/link";
-import { FolderTree, LayoutDashboard, Package, Tags } from "lucide-react";
+import {
+  FolderTree,
+  LayoutDashboard,
+  Package,
+  ShoppingCart,
+  Tags,
+} from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import type { UserRole } from "@/constants/collections";
@@ -15,6 +21,7 @@ interface AdminShellProps {
 const ADMIN_NAV = [
   { label: "Dashboard", href: "/admin/dashboard", icon: LayoutDashboard },
   { label: "Products", href: "/admin/products", icon: Package },
+  { label: "Orders", href: "/admin/orders", icon: ShoppingCart },
   { label: "Categories", href: "/admin/categories", icon: FolderTree },
   { label: "Brands", href: "/admin/brands", icon: Tags },
 ];
