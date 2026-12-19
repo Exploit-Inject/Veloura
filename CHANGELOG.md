@@ -1,5 +1,12 @@
 # Changelog
 
+## Phase 03 — Authentication and Authorization
+- Configured Better Auth `additionalFields` (`role`, `isActive`, `phone`) with `input: false` on `role` and `isActive` to prevent privilege escalation.
+- Added RBAC permissions matrix (`src/lib/permissions/rbac.ts`) and server-side guards (`src/lib/auth-server.ts`).
+- Added customer auth pages (`/login`, `/register`, `/account`) and `/api/account/profile`.
+- Added admin portal login (`/admin/login`), protected `/admin/dashboard`, and controlled `SUPER_ADMIN` bootstrap script (`scripts/bootstrap-super-admin.mjs`).
+- Added `docs/authentication-and-authorization.md`.
+
 ## Phase 02 — Database Architecture
 - Defined all 19 MongoDB collection names and domain enums in `src/constants/collections.ts`.
 - Added strict TypeScript document interfaces in `src/types/database.ts`.
