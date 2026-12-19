@@ -1,5 +1,10 @@
 # Changelog
 
+## Phase 07 — Shopping Cart and Wishlist
+- Added `/api/cart/validate` for server-side stock and price recalculation.
+- Added `/api/wishlist` for registered customer wishlist management.
+- Built `CartProvider`, `/cart`, `/account/wishlist`, and wired `StorefrontHeader` & `ProductActions`.
+
 ## Phase 06 — Product Management System
 - Added Cloudinary-ready image storage abstraction (`src/lib/services/image-storage.ts`) and `/api/uploads` with MIME/size validation.
 - Added `/api/categories`, `/api/brands`, `/api/products`, and `/api/products/[id]` with RBAC and duplicate SKU/slug protection.

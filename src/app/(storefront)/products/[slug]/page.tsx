@@ -166,7 +166,9 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
           </div>
 
           <ProductActions
+            productId={product.id}
             productName={product.name}
+            unitPrice={effectivePrice}
             stockQuantity={product.stockQuantity}
           />
 

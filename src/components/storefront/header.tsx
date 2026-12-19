@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Heart, Menu, Search, ShoppingBag, User } from "lucide-react";
+import { useCart } from "@/components/storefront/cart-provider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -24,6 +25,7 @@ const NAV_LINKS = [
 
 export function StorefrontHeader() {
   const router = useRouter();
+  const { itemCount } = useCart();
   const [query, setQuery] = useState("");
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -118,18 +120,23 @@ export function StorefrontHeader() {
             <User className="h-5 w-5" />
           </Link>
           <Link
-            href="/shop"
+            href="/account/wishlist"
             aria-label="Wishlist"
             className="inline-flex h-9 w-9 items-center justify-center rounded-md text-foreground transition-colors hover:bg-secondary"
           >
             <Heart className="h-5 w-5" />
           </Link>
           <Link
-            href="/shop"
+            href="/cart"
             aria-label="Shopping Cart"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-md text-foreground transition-colors hover:bg-secondary"
+            className="relative inline-flex h-9 w-9 items-center justify-center rounded-md text-foreground transition-colors hover:bg-secondary"
           >
             <ShoppingBag className="h-5 w-5" />
+            {itemCount > 0 && (
+              <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground">
+                {itemCount}
+              </span>
+            )}
           </Link>
         </div>
       </div>
