@@ -1,5 +1,10 @@
 # Changelog
 
+## Phase 08 — Checkout and Order Creation
+- Added central shipping configuration (`src/config/shipping.ts`) and checkout Zod validation (`src/lib/validations/checkout.ts`).
+- Implemented `/api/checkout` with atomic stock reservation, idempotency protection, and COD order creation.
+- Built `/checkout` page for guest and registered customer checkout.
+
 ## Phase 07 — Shopping Cart and Wishlist
 - Added `/api/cart/validate` for server-side stock and price recalculation.
 - Added `/api/wishlist` for registered customer wishlist management.

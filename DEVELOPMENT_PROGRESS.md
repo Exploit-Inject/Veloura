@@ -1,8 +1,8 @@
 # Veloura Development Progress
 
 ## Current Status
-- **Current Phase:** Phase 07 — Shopping Cart and Wishlist (Completed, PR pending)
-- **Next Phase:** Phase 08 — Checkout and Order Creation
+- **Current Phase:** Phase 08 — Checkout and Order Creation (Completed, PR pending)
+- **Next Phase:** Phase 09 — Payment Architecture and COD
 
 ---
 
@@ -58,7 +58,14 @@
 - **Status:** Completed (`PR #6` open)
 
 ### Phase 07: Shopping Cart and Wishlist
+- **Status:** Completed (`PR #7` open)
+
+### Phase 08: Checkout and Order Creation
 - **Status:** Completed (Ready for PR)
+- **Summary:**
+  - Created central shipping config (`src/config/shipping.ts`) supporting Inside Dhaka / Outside Dhaka rates and DB-configurable settings.
+  - Created Zod checkout schema (`src/lib/validations/checkout.ts`) and `/api/checkout` with atomic stock reservation (`findOneAndUpdate`), rollback on failure, idempotency protection, server-side coupon & total calculation, and `orders` / `payments` / `inventory_movements` / `notifications` creation.
+  - Built `/checkout` UI supporting guest & registered COD checkout.
 - **Summary:**
   - Added server-side cart validation (`/api/cart/validate`) and authenticated wishlist API (`/api/wishlist`).
   - Built `CartProvider` context (`localStorage` guest persistence + live badge count), `/cart` page, and `/account/wishlist` page.
