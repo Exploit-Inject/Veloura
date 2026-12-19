@@ -1,10 +1,12 @@
 import Link from "next/link";
 import {
+  Boxes,
   FolderTree,
   LayoutDashboard,
   Package,
   ShoppingCart,
   Tags,
+  Truck,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { SignOutButton } from "@/components/auth/sign-out-button";
@@ -22,6 +24,8 @@ const ADMIN_NAV = [
   { label: "Dashboard", href: "/admin/dashboard", icon: LayoutDashboard },
   { label: "Products", href: "/admin/products", icon: Package },
   { label: "Orders", href: "/admin/orders", icon: ShoppingCart },
+  { label: "Inventory", href: "/admin/inventory", icon: Boxes },
+  { label: "Suppliers", href: "/admin/suppliers", icon: Truck },
   { label: "Categories", href: "/admin/categories", icon: FolderTree },
   { label: "Brands", href: "/admin/brands", icon: Tags },
 ];
