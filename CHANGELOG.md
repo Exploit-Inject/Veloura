@@ -1,5 +1,11 @@
 # Changelog
 
+## Phase 05 — Customer Storefront
+- Added MongoDB-backed storefront data service (`src/lib/services/storefront.ts`).
+- Built storefront layout, responsive header with search & mobile drawer, and footer.
+- Built dynamic homepage, `/shop` with multi-criteria filtering/sorting/pagination, and `/products/[slug]` with JSON-LD structured data.
+- Added `/about`, `/contact`, `/faq`, `/shipping-policy`, `/return-policy`, `/privacy-policy`, `/terms`, `sitemap.ts`, and `robots.ts`.
+
 ## Phase 04 — UI/UX Design System
 - Applied Veloura luxury cosmetics theme tokens in `src/app/globals.css` and `Cormorant Garamond` + `Plus Jakarta Sans` fonts in `src/app/layout.tsx`.
 - Added `shadcn/ui` primitives (`select`, `dialog`, `alert-dialog`, `dropdown-menu`, `skeleton`, `sonner`, `sheet`).
