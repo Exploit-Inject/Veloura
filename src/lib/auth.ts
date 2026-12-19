@@ -20,6 +20,7 @@ export const auth = betterAuth({
   baseURL,
   database: mongodbAdapter(db, {
     client,
+    usePlural: true,
   }),
   emailAndPassword: {
     enabled: true,
