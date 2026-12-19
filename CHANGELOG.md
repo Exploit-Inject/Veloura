@@ -1,5 +1,10 @@
 # Changelog
 
+## Phases 19–21 — Security, Testing & QA, Deployment Preparation
+- Added HTTP security headers in `next.config.ts` and sliding-window rate limiter (`src/lib/security/rate-limit.ts`).
+- Added automated test suite (`tests/core.test.ts`, `npm test`).
+- Completed full `docs/` suite (`security-guidelines.md`, `testing-strategy.md`, `api-documentation.md`, `business-rules.md`, `deployment-guide.md`, `development-roadmap.md`).
+
 ## Phases 15–18 — Admin Dashboard, Settings, Notifications & Reports
 - Upgraded `/admin/dashboard` to real MongoDB metrics and recent orders.
 - Added `/api/settings` and `/admin/settings` for shipping and support config.
