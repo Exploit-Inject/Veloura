@@ -91,7 +91,7 @@ export interface ProductDocument {
   batchInformation?: string | null;
   expiryDate?: Date | null;
   isFeatured: boolean;
-  isBestSeller: boolean;
+  isFlashSale: boolean;
   isPublished: boolean;
   isArchived: boolean;
   createdAt: Date;

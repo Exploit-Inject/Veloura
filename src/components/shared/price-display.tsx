@@ -36,7 +36,7 @@ export function PriceDisplay({
   }[size];
 
   return (
-    <div className="flex flex-wrap items-baseline gap-2">
+    <div className="flex flex-wrap items-baseline gap-2 font-sans tabular-nums">
       <span className={`font-semibold text-foreground ${sizeClasses}`}>
         {formatBDT(effectivePrice)}
       </span>

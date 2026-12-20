@@ -78,7 +78,7 @@ export default function CartPage() {
           <EmptyState
             icon={ShoppingBag}
             title="Your cart is empty"
-            description="Explore our USA-imported skincare and cosmetics to add items to your cart."
+            description="Explore our imported skincare and cosmetics to add items to your cart."
             action={
               <Button render={<Link href="/shop" />}>Browse Products</Button>
             }
@@ -112,7 +112,7 @@ export default function CartPage() {
                     <div>
                       <Link
                         href={item.slug ? `/products/${item.slug}` : "/shop"}
-                        className="font-serif text-lg font-medium hover:underline"
+                        className="font-sans text-base font-semibold hover:underline"
                       >
                         {item.name}
                       </Link>

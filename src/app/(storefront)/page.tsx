@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { ArrowRight, Sparkles, Truck } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { ArrowRight, Flame, Sparkles, Zap } from "lucide-react";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ProductCard } from "@/components/shared/product-card";
+import { AnimatedSection } from "@/components/storefront/animated-section";
+import { HeroSlider } from "@/components/storefront/hero-slider";
+import { getServerSession } from "@/lib/auth-server";
 import {
   getStorefrontHomeData,
   type StorefrontProduct,
@@ -12,54 +13,72 @@ import {
 export const dynamic = "force-dynamic";
 
 function ProductSection({
+  eyebrow,
   title,
   subtitle,
   href,
   products,
 }: {
+  eyebrow: string;
   title: string;
   subtitle: string;
   href: string;
   products: StorefrontProduct[];
 }) {
   return (
-    <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+    <AnimatedSection className="mx-auto max-w-[1440px] px-4 py-10 sm:px-6 lg:px-8">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="font-serif text-3xl font-medium tracking-tight text-foreground">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--color-veloura-rose)]">
+            {eyebrow}
+          </p>
+          <h2 className="mt-1 font-serif text-3xl font-medium tracking-tight text-foreground sm:text-4xl">
             {title}
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>
         </div>
         <Link
           href={href}
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-foreground underline-offset-4 hover:underline"
+          className="group inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-4 py-2 text-xs font-medium uppercase tracking-wider text-foreground shadow-xs transition-all hover:-translate-y-0.5 hover:border-[var(--color-veloura-gold)] hover:shadow-sm"
         >
-          View all <ArrowRight className="h-4 w-4" />
+          View all{" "}
+          <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
         </Link>
       </div>
 
       {products.length > 0 ? (
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {products.map((product) => (
-            <ProductCard
-              key={product.id}
-              slug={product.slug}
-              name={product.name}
-              brandName={product.brandName}
-              imageUrl={product.images[0]?.url}
-              imageAlt={product.images[0]?.alt}
-              regularPrice={product.regularPrice}
-              salePrice={product.salePrice}
-              stockQuantity={product.stockQuantity}
-              isBestSeller={product.isBestSeller}
-            />
-          ))}
-        </div>
+        <>
+          <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6">
+            {products.map((product) => (
+              <ProductCard
+                key={product.id}
+                id={product.id}
+                slug={product.slug}
+                name={product.name}
+                brandName={product.brandName}
+                imageUrl={product.images[0]?.url}
+                imageAlt={product.images[0]?.alt}
+                regularPrice={product.regularPrice}
+                salePrice={product.salePrice}
+                stockQuantity={product.stockQuantity}
+                isHot={product.isFeatured}
+              />
+            ))}
+          </div>
+          <div className="mt-7 flex justify-center">
+            <Link
+              href={href}
+              className="group inline-flex items-center gap-2 rounded-full border border-border bg-card px-6 py-2.5 text-xs font-semibold uppercase tracking-wider text-foreground shadow-xs transition-all hover:-translate-y-0.5 hover:border-[var(--color-veloura-gold)] hover:bg-secondary/60"
+            >
+              Show All {title}
+              <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+            </Link>
+          </div>
+        </>
       ) : (
         <EmptyState
           title={`No ${title.toLowerCase()} yet`}
-          description="Products published in the Veloura admin dashboard will appear here automatically."
+          description="Products published in the Volerio admin dashboard will appear here automatically."
           action={
             <Link
               href="/shop"
@@ -70,196 +89,108 @@ function ProductSection({
           }
         />
       )}
-    </section>
+    </AnimatedSection>
   );
 }
 
 export default async function HomePage() {
-  const data = await getStorefrontHomeData();
-  const announcement = data.banners.find((b) => b.placement === "ANNOUNCEMENT");
-  const hero = data.banners.find((b) => b.placement === "HERO");
-  const promo = data.banners.find((b) => b.placement === "PROMO");
+  const session = await getServerSession();
+  const data = await getStorefrontHomeData(session?.user?.id);
+  const heroSlides = data.banners.filter((b) => b.placement === "HERO");
 
   return (
-    <div>
-      {/* Promotional Announcement Bar */}
-      <div className="bg-primary px-4 py-2 text-center text-xs tracking-wide text-primary-foreground">
-        {announcement ? (
-          <span>{announcement.title}</span>
-        ) : (
-          <span>
-            USA-Imported Beauty &amp; Cosmetics &middot; Cash on Delivery
-            Across Bangladesh
-          </span>
-        )}
+    <div className="overflow-x-hidden">
+      {/* 1. Full-Viewport Auto-Sliding Hero Section */}
+      <HeroSlider slides={heroSlides} />
+
+      {/* 2. Animated 3D Shop Now CTA Banner */}
+      <AnimatedSection className="mx-auto max-w-7xl px-4 pt-10 sm:px-6 lg:px-8">
+        <div className="veloura-animated-bg relative overflow-hidden rounded-3xl px-6 py-10 text-white shadow-[0_24px_60px_-18px_rgba(28,25,23,0.45)] sm:px-12 sm:py-12">
+          <div className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full bg-[var(--color-veloura-rose)]/25 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-14 left-12 h-48 w-48 rounded-full bg-[var(--color-veloura-gold)]/20 blur-3xl" />
+
+          <div className="relative flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-center">
+            <div className="space-y-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[11px] font-medium uppercase tracking-widest backdrop-blur-md">
+                <Sparkles className="h-3.5 w-3.5 text-[var(--color-veloura-gold)]" />
+                Explore Full Collection
+              </span>
+              <h2 className="font-serif text-3xl font-medium tracking-tight sm:text-4xl">
+                Find Your Next Beauty Essential
+              </h2>
+              <p className="max-w-xl text-sm text-white/80">
+                Browse by category, brand, skin type, or BDT price range —
+                delivered nationwide with Cash on Delivery.
+              </p>
+            </div>
+
+            <Link
+              href="/shop"
+              className="group relative inline-flex items-center gap-3 rounded-full bg-gradient-to-b from-white to-[#EDE4D8] px-8 py-4 text-sm font-semibold uppercase tracking-wider text-[#1C1917] shadow-[0_14px_30px_-8px_rgba(0,0,0,0.45),inset_0_2px_4px_rgba(255,255,255,0.9),inset_0_-3px_6px_rgba(0,0,0,0.12)] transition-all duration-300 hover:-translate-y-1 hover:scale-105 active:translate-y-0"
+            >
+              <span>Shop Now</span>
+              <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+            </Link>
+          </div>
+        </div>
+      </AnimatedSection>
+
+      {/* 3. Flash Sale */}
+      <ProductSection
+        eyebrow="Limited Time Offers"
+        title="Flash Sale"
+        subtitle="Special discounted prices on selected beauty favorites."
+        href="/shop?filter=flash-sale"
+        products={data.flashSale}
+      />
+
+      <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 sm:px-6 lg:px-8">
+        <div className="h-px flex-1 bg-border" />
+        <Zap className="h-4 w-4 text-[var(--color-veloura-rose)]" />
+        <div className="h-px flex-1 bg-border" />
       </div>
 
-      {/* Main Hero Banner */}
-      <section className="border-b border-border bg-gradient-to-b from-secondary/70 to-background">
-        <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:px-8 lg:py-24">
-          <div className="space-y-6">
-            <Badge
-              variant="secondary"
-              className="border border-border bg-card text-xs uppercase tracking-widest"
-            >
-              Imported from the USA
-            </Badge>
-            <h1 className="font-serif text-4xl font-medium leading-tight tracking-tight text-foreground sm:text-5xl lg:text-6xl">
-              {hero?.title ?? "Elevated Beauty, Curated for Bangladesh."}
-            </h1>
-            <p className="max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-              {hero?.subtitle ??
-                "Discover skincare, makeup, and daily beauty essentials sourced from the United States and delivered with Cash on Delivery."}
-            </p>
-            <div className="flex flex-wrap items-center gap-3 pt-2">
-              <Button
-                size="lg"
-                render={<Link href={hero?.linkUrl ?? "/shop"} />}
-              >
-                Shop Collection
-              </Button>
-              <Button
-                size="lg"
-                variant="outline"
-                render={<Link href="/about" />}
-              >
-                Our Story
-              </Button>
-            </div>
-          </div>
-
-          <div className="relative aspect-[4/3] overflow-hidden rounded-xl border border-border bg-secondary">
-            {hero?.imageUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={hero.imageUrl}
-                alt={hero.title}
-                className="h-full w-full object-cover"
-              />
-            ) : (
-              <div className="flex h-full flex-col items-center justify-center p-8 text-center">
-                <Sparkles className="mb-3 h-8 w-8 text-[var(--color-veloura-gold)]" />
-                <p className="font-serif text-2xl text-foreground">VELOURA</p>
-                <p className="mt-2 max-w-xs text-sm text-muted-foreground">
-                  Hero banner imagery can be uploaded and scheduled anytime from
-                  the Admin Dashboard.
-                </p>
-              </div>
-            )}
-          </div>
-        </div>
-      </section>
-
-      {/* Shop by Category */}
-      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="mb-8 flex items-end justify-between">
-          <div>
-            <h2 className="font-serif text-3xl font-medium tracking-tight">
-              Shop by Category
-            </h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Explore curated beauty essentials by category.
-            </p>
-          </div>
-        </div>
-
-        {data.categories.length > 0 ? (
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-            {data.categories.map((cat) => (
-              <Link
-                key={cat.id}
-                href={`/shop?category=${encodeURIComponent(cat.slug)}`}
-                className="group rounded-lg border border-border bg-card p-5 text-center transition-colors hover:border-[var(--color-veloura-gold)] hover:bg-secondary/40"
-              >
-                <p className="font-serif text-lg font-medium text-foreground">
-                  {cat.name}
-                </p>
-              </Link>
-            ))}
-          </div>
-        ) : (
-          <EmptyState
-            title="Categories coming soon"
-            description="Categories created by the administrator will appear here."
-          />
-        )}
-      </section>
-
-      {/* Featured Products */}
+      {/* 4. New Arrivals */}
       <ProductSection
-        title="Featured Products"
-        subtitle="Handpicked highlights from our current collection."
-        href="/shop"
-        products={data.featuredProducts}
-      />
-
-      {/* Best Sellers */}
-      <ProductSection
-        title="Best Sellers"
-        subtitle="Most-loved beauty staples across Bangladesh."
-        href="/shop?sort=bestsellers"
-        products={data.bestSellers}
-      />
-
-      {/* New Arrivals */}
-      <ProductSection
+        eyebrow="Just Landed"
         title="New Arrivals"
-        subtitle="Freshly stocked additions imported from the USA."
+        subtitle="Freshly stocked international beauty additions."
         href="/shop?sort=newest"
         products={data.newArrivals}
       />
 
-      {/* Promotional Campaign Section */}
-      <section className="border-y border-border bg-secondary/50 py-14">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-6 px-4 text-center sm:px-6 lg:flex-row lg:px-8 lg:text-left">
-          <div className="space-y-2">
-            <p className="text-xs font-semibold uppercase tracking-widest text-[var(--color-veloura-rose)]">
-              Nationwide Delivery
-            </p>
-            <h2 className="font-serif text-3xl font-medium text-foreground">
-              {promo?.title ?? "Pay Conveniently with Cash on Delivery"}
-            </h2>
-            <p className="max-w-xl text-sm text-muted-foreground">
-              {promo?.subtitle ??
-                "Order online with confidence across Dhaka and all districts of Bangladesh."}
-            </p>
-          </div>
-          <Button size="lg" render={<Link href={promo?.linkUrl ?? "/shop"} />}>
-            <Truck className="mr-2 h-4 w-4" />
-            Explore Store
-          </Button>
-        </div>
-      </section>
+      <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 sm:px-6 lg:px-8">
+        <div className="h-px flex-1 bg-border" />
+        <Flame className="h-4 w-4 text-[var(--color-veloura-gold)]" />
+        <div className="h-px flex-1 bg-border" />
+      </div>
 
-      {/* Popular Brands */}
-      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <h2 className="font-serif text-3xl font-medium tracking-tight">
-          Popular Brands
-        </h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Brands managed in the Veloura catalog.
-        </p>
-        {data.brands.length > 0 ? (
-          <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-6">
-            {data.brands.map((brand) => (
-              <Link
-                key={brand.id}
-                href={`/shop?brand=${encodeURIComponent(brand.slug)}`}
-                className="flex items-center justify-center rounded-lg border border-border bg-card px-4 py-6 text-center font-serif text-lg font-medium transition-colors hover:bg-secondary/40"
-              >
-                {brand.name}
-              </Link>
-            ))}
+      {/* 5. Hot Sale */}
+      <ProductSection
+        eyebrow="Trending Now"
+        title="Hot Sale"
+        subtitle="Customer-favorite picks curated for your routine."
+        href="/shop?filter=hot-sale"
+        products={data.hotSale}
+      />
+
+      {/* 6. For You (ONLY when user is logged in) */}
+      {session && data.forYou.length > 0 && (
+        <>
+          <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 sm:px-6 lg:px-8">
+            <div className="h-px flex-1 bg-border" />
+            <Sparkles className="h-4 w-4 text-[var(--color-veloura-rose)]" />
+            <div className="h-px flex-1 bg-border" />
           </div>
-        ) : (
-          <div className="mt-6">
-            <EmptyState
-              title="Brands directory empty"
-              description="Brands added via the admin dashboard will be showcased here."
-            />
-          </div>
-        )}
-      </section>
+          <ProductSection
+            eyebrow={`Picked for ${session.user.name}`}
+            title="For You"
+            subtitle="Similar products, discounted picks, and alternatives tailored to your searches and orders."
+            href="/shop"
+            products={data.forYou}
+          />
+        </>
+      )}
     </div>
   );
 }

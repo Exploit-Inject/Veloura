@@ -50,7 +50,6 @@ export async function ensureDatabaseIndexes(existingDb?: Db): Promise<void> {
         { key: { categoryId: 1, isPublished: 1 }, name: "products_category_pub" },
         { key: { brandId: 1, isPublished: 1 }, name: "products_brand_pub" },
         { key: { isPublished: 1, isFeatured: 1 }, name: "products_featured" },
-        { key: { isPublished: 1, isBestSeller: 1 }, name: "products_bestseller" },
         { key: { stockQuantity: 1 }, name: "products_stock" },
         { key: { createdAt: -1 }, name: "products_createdAt_desc" },
         {

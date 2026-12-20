@@ -66,7 +66,7 @@ export default function CustomerOrdersPage() {
           <EmptyState
             icon={Package}
             title="Sign in to view your orders"
-            description="Track your Veloura deliveries and order history."
+            description="Track your Volerio deliveries and order history."
             action={<Button render={<Link href="/login" />}>Sign In</Button>}
           />
         ) : orders.length === 0 ? (
