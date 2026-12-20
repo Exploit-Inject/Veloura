@@ -11,7 +11,7 @@
 [![BetterAuth](https://img.shields.io/badge/Better_Auth-Session_%2B_RBAC-FF6B35?style=for-the-badge)](https://www.better-auth.com/)
 [![Sharp](https://img.shields.io/badge/Sharp-Image_Sanitization-99CC00?style=for-the-badge)](https://sharp.pixelplumbing.com/)
 
-[View Repository](https://github.com/Exploit-Inject/Veloura) • [Report Issue](https://github.com/Exploit-Inject/Veloura/issues) • [Developer Profile](https://github.com/CodeWithTanim)
+[View Repository](https://github.com/Exploit-Inject/Volerio) • [Report Issue](https://github.com/Exploit-Inject/Volerio/issues) • [Developer Profile](https://github.com/CodeWithTanim)
 
 </div>
 
@@ -210,4 +210,4 @@ Open [http://localhost:3000](http://localhost:3000) for the storefront and `/adm
 **MD SAMIUR RAHMAN TANIM**  
 Full-Stack Software Engineer  
 - GitHub: [@CodeWithTanim](https://github.com/CodeWithTanim)
-- Repository: [Exploit-Inject/Veloura](https://github.com/Exploit-Inject/Veloura)
+- Repository: [Exploit-Inject/Volerio](https://github.com/Exploit-Inject/Volerio)
