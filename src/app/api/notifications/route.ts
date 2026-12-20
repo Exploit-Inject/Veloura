@@ -39,7 +39,7 @@ export async function GET() {
 }
 
 export async function PATCH(request: Request) {
-  const { errorResponse } = await requireApiAuth();
+  const { session, errorResponse } = await requireApiAuth();
   if (errorResponse) return errorResponse;
 
   let body: unknown;
@@ -55,10 +55,27 @@ export async function PATCH(request: Request) {
   }
 
   const notificationsCol = await dbCollections.notifications();
-  await notificationsCol.updateOne(
-    { _id: new ObjectId(parsed.data.id) },
-    { $set: { isRead: true } }
-  );
+  const ownerFilter = isAdminPanelRole(session.user.role)
+    ? {
+        _id: new ObjectId(parsed.data.id),
+        $or: [
+          { userId: new ObjectId(session.user.id) },
+          { targetRole: session.user.role },
+          { targetRole: "ADMIN" as const },
+        ],
+      }
+    : {
+        _id: new ObjectId(parsed.data.id),
+        userId: new ObjectId(session.user.id),
+      };
+
+  const result = await notificationsCol.updateOne(ownerFilter, {
+    $set: { isRead: true },
+  });
+
+  if (result.matchedCount === 0) {
+    return NextResponse.json({ error: "Notification not found" }, { status: 404 });
+  }
 
   return NextResponse.json({ message: "Marked as read" });
 }

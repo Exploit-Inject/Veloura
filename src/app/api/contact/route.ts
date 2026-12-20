@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { z } from "zod";
 import { dbCollections } from "@/lib/db/collections";
+import { checkDistributedRateLimit } from "@/lib/security/distributed-rate-limit";
+import { getClientIp } from "@/lib/security/rate-limit";
 
 const contactSchema = z.object({
   name: z.string().trim().min(2).max(120),
@@ -11,6 +13,17 @@ const contactSchema = z.object({
 });
 
 export async function POST(request: Request) {
+  const ip = getClientIp(request);
+  const rate = await checkDistributedRateLimit(`contact:${ip}`, 5, 60_000, {
+    outagePolicy: "fallback-memory",
+  });
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: "Too many messages sent. Please wait before trying again." },
+      { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } }
+    );
+  }
+
   let body: unknown;
   try {
     body = await request.json();

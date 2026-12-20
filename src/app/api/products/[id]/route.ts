@@ -32,11 +32,11 @@ export async function PATCH(request: Request, context: RouteContext) {
     return NextResponse.json({ error: "Product not found" }, { status: 404 });
   }
 
-  // Allow quick status toggles (isPublished / isFeatured / isBestSeller / isArchived)
+  // Allow quick status toggles (isPublished / isFeatured / isFlashSale / isArchived)
   const record = body as Record<string, unknown>;
   if (
     Object.keys(record).every((k) =>
-      ["isPublished", "isFeatured", "isBestSeller", "isArchived"].includes(k)
+      ["isPublished", "isFeatured", "isFlashSale", "isArchived"].includes(k)
     )
   ) {
     const updateFields: Record<string, boolean | Date> = { updatedAt: new Date() };
@@ -44,8 +44,8 @@ export async function PATCH(request: Request, context: RouteContext) {
       updateFields.isPublished = record.isPublished;
     if (typeof record.isFeatured === "boolean")
       updateFields.isFeatured = record.isFeatured;
-    if (typeof record.isBestSeller === "boolean")
-      updateFields.isBestSeller = record.isBestSeller;
+    if (typeof record.isFlashSale === "boolean")
+      updateFields.isFlashSale = record.isFlashSale;
     if (typeof record.isArchived === "boolean")
       updateFields.isArchived = record.isArchived;
 
@@ -115,7 +115,7 @@ export async function PATCH(request: Request, context: RouteContext) {
         batchInformation: parsed.data.batchInformation ?? null,
         expiryDate: parsed.data.expiryDate ?? null,
         isFeatured: parsed.data.isFeatured,
-        isBestSeller: parsed.data.isBestSeller,
+        isFlashSale: parsed.data.isFlashSale,
         isPublished: parsed.data.isPublished,
         updatedAt: new Date(),
       },

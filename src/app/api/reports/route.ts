@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import type { Filter } from "mongodb";
 import { requireApiPermission } from "@/lib/auth-server";
 import { dbCollections } from "@/lib/db/collections";
+import { escapeCsvCell } from "@/lib/security/csv";
 import type { OrderDocument } from "@/types/database";
 
 export async function GET(request: Request) {
@@ -33,13 +34,13 @@ export async function GET(request: Request) {
     const rows = orders
       .map((o) =>
         [
-          o.orderNumber,
-          o.createdAt.toISOString(),
-          `"${o.shippingAddress.fullName.replace(/"/g, '""')}"`,
-          o.orderStatus,
-          o.paymentStatus,
-          o.totalAmount,
-          o.currency,
+          escapeCsvCell(o.orderNumber),
+          escapeCsvCell(o.createdAt.toISOString()),
+          escapeCsvCell(o.shippingAddress.fullName),
+          escapeCsvCell(o.orderStatus),
+          escapeCsvCell(o.paymentStatus),
+          escapeCsvCell(o.totalAmount),
+          escapeCsvCell(o.currency),
         ].join(",")
       )
       .join("\n");
