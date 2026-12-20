@@ -1,16 +1,30 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Eye, EyeOff, Lock, Mail, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { signIn } from "@/lib/auth-client";
 
-export default function LoginPage() {
+function getSafeRedirect(raw: string | null): string {
+  if (!raw || !raw.startsWith("/") || raw.startsWith("//") || raw.startsWith("/\\")) {
+    return "/account";
+  }
+  return raw;
+}
+
+function LoginForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const redirectTarget = getSafeRedirect(searchParams.get("redirect"));
+  const registerHref =
+    redirectTarget !== "/account"
+      ? `/register?redirect=${encodeURIComponent(redirectTarget)}`
+      : "/register";
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -33,7 +47,7 @@ export default function LoginPage() {
         return;
       }
 
-      router.push("/account");
+      router.push(redirectTarget);
       router.refresh();
     } catch {
       setError("Unable to sign in right now. Please try again.");
@@ -152,7 +166,7 @@ export default function LoginPage() {
           <p className="mt-6 text-center text-sm text-muted-foreground">
             New to Volerio?{" "}
             <Link
-              href="/register"
+              href={registerHref}
               className="font-semibold text-[#1B5E4A] underline-offset-4 hover:underline"
             >
               Create an account
@@ -161,5 +175,19 @@ export default function LoginPage() {
         </div>
       </div>
     </main>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="mx-auto flex min-h-[calc(100vh-10rem)] max-w-5xl items-center justify-center px-4 py-10 text-sm text-muted-foreground">
+          Loading sign in...
+        </main>
+      }
+    >
+      <LoginForm />
+    </Suspense>
   );
 }

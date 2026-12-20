@@ -11,6 +11,7 @@ import {
   getDiscountPercentage,
 } from "@/components/shared/price-display";
 import { useCart } from "@/components/storefront/cart-provider";
+import { authClient, useSession } from "@/lib/auth-client";
 
 export interface ProductCardProps {
   id?: string;
@@ -41,14 +42,25 @@ export function ProductCard({
 }: ProductCardProps) {
   const router = useRouter();
   const { addItem } = useCart();
+  const { data: session, isPending } = useSession();
   const discountPct = getDiscountPercentage(regularPrice, salePrice);
   const hasDiscount =
     typeof salePrice === "number" && salePrice > 0 && salePrice < regularPrice;
   const effectivePrice = hasDiscount ? salePrice : regularPrice;
   const outOfStock = stockQuantity <= 0;
 
-  function handleAddToCart() {
+  async function handleAddToCart() {
     if (!id || outOfStock) return;
+    let isLoggedIn = Boolean(session?.user);
+    if (!isLoggedIn && isPending) {
+      const res = await authClient.getSession().catch(() => null);
+      isLoggedIn = Boolean(res?.data?.user);
+    }
+    if (!isLoggedIn) {
+      toast.info("Please sign in to add items to your cart.");
+      router.push(`/login?redirect=${encodeURIComponent(`/products/${slug}`)}`);
+      return;
+    }
     addItem(id, 1, effectivePrice);
     toast.success(`Added ${name} to cart.`);
   }
@@ -64,7 +76,7 @@ export function ProductCard({
     });
     if (res.status === 401) {
       toast.info("Please sign in to save items to your wishlist.");
-      router.push("/login");
+      router.push(`/login?redirect=${encodeURIComponent(`/products/${slug}`)}`);
       return;
     }
     const data = (await res.json()) as { message?: string };
