@@ -33,7 +33,10 @@ export function ConfirmDialog({
 }: ConfirmDialogProps) {
   return (
     <AlertDialog>
-      <AlertDialogTrigger render={<span className="inline-flex" />}>
+      <AlertDialogTrigger
+        nativeButton={false}
+        render={<span className="inline-flex" />}
+      >
         {trigger}
       </AlertDialogTrigger>
       <AlertDialogContent>
