@@ -72,6 +72,22 @@ export interface ShopFilterParams {
   limit?: number;
 }
 
+function toStringArray(value: unknown): string[] {
+  if (Array.isArray(value)) {
+    return value
+      .filter((v): v is string => typeof v === "string")
+      .map((v) => v.trim())
+      .filter(Boolean);
+  }
+  if (typeof value === "string") {
+    return value
+      .split(/\r?\n|,/)
+      .map((v) => v.trim())
+      .filter(Boolean);
+  }
+  return [];
+}
+
 function serializeProduct(
   p: ProductDocument,
   brandMap: Map<string, string>,
@@ -87,21 +103,21 @@ function serializeProduct(
     brandName: brandMap.get(brandId),
     categoryId,
     categoryName: categoryMap.get(categoryId),
-    description: p.description,
-    shortDescription: p.shortDescription,
+    description: p.description ?? "",
+    shortDescription: p.shortDescription ?? "",
     regularPrice: p.regularPrice,
     salePrice: p.salePrice ?? null,
-    currency: p.currency,
-    images: [...p.images].sort((a, b) => a.order - b.order),
+    currency: p.currency ?? "BDT",
+    images: [...(p.images ?? [])].sort((a, b) => (a.order ?? 0) - (b.order ?? 0)),
     sku: p.sku,
     stockQuantity: p.stockQuantity,
-    ingredients: p.ingredients,
-    benefits: p.benefits,
-    usageInstructions: p.usageInstructions,
-    skinTypes: p.skinTypes,
-    productSize: p.productSize,
-    countryOfOrigin: p.countryOfOrigin,
-    isFeatured: p.isFeatured,
+    ingredients: p.ingredients ?? "",
+    benefits: toStringArray(p.benefits as unknown),
+    usageInstructions: p.usageInstructions ?? "",
+    skinTypes: toStringArray(p.skinTypes as unknown),
+    productSize: p.productSize ?? "",
+    countryOfOrigin: p.countryOfOrigin ?? "",
+    isFeatured: Boolean(p.isFeatured),
   };
 }
 
