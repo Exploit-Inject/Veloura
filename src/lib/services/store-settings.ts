@@ -13,6 +13,18 @@ export interface PublicStoreSettings {
 }
 
 export async function getPublicStoreSettings(): Promise<PublicStoreSettings> {
+  if (!process.env.MONGODB_URI) {
+    return {
+      companyName: DEFAULT_COMPANY_NAME,
+      whatsappNumber: "",
+      supportEmail: "",
+      instagramUrl: "",
+      facebookUrl: "",
+      tiktokUrl: "",
+      youtubeUrl: "",
+    };
+  }
+
   try {
     const db = await getDatabase();
     const doc = await db.collection("site_settings").findOne({ key: "support" });

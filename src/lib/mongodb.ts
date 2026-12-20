@@ -1,14 +1,5 @@
 import { MongoClient, type Db, type MongoClientOptions } from "mongodb";
 
-const uri = process.env.MONGODB_URI;
-const dbName = process.env.MONGODB_DB_NAME;
-
-if (!uri) {
-  throw new Error(
-    "Missing MONGODB_URI environment variable. Please configure it in your .env file."
-  );
-}
-
 const options: MongoClientOptions = {
   maxPoolSize: 10,
   serverSelectionTimeoutMS: 5000,
@@ -29,13 +20,23 @@ if (process.env.NODE_ENV === "development") {
   globalForMongo.__velouraMongo = cache;
 }
 
+function getRequiredUri(): string {
+  const uri = process.env.MONGODB_URI;
+  if (!uri) {
+    throw new Error(
+      "Missing MONGODB_URI environment variable. Please configure it in your .env file."
+    );
+  }
+  return uri;
+}
+
 /**
  * Returns the shared MongoClient instance (cached in development to survive HMR).
- * Note: The driver connects lazily on first operation or when `getMongoClient()` is awaited.
+ * Validates MONGODB_URI lazily so Next.js build-time module evaluation does not crash.
  */
 export function getMongoClientInstance(): MongoClient {
   if (!cache.client) {
-    cache.client = new MongoClient(uri as string, options);
+    cache.client = new MongoClient(getRequiredUri(), options);
   }
   return cache.client;
 }
@@ -65,6 +66,7 @@ export async function getMongoClient(): Promise<MongoClient> {
  */
 export function getDatabaseInstance(): Db {
   const client = getMongoClientInstance();
+  const dbName = process.env.MONGODB_DB_NAME;
   return dbName ? client.db(dbName) : client.db();
 }
 
@@ -73,5 +75,6 @@ export function getDatabaseInstance(): Db {
  */
 export async function getDatabase(): Promise<Db> {
   const client = await getMongoClient();
+  const dbName = process.env.MONGODB_DB_NAME;
   return dbName ? client.db(dbName) : client.db();
 }
