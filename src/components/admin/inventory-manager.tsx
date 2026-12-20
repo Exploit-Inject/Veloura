@@ -48,6 +48,7 @@ interface InventoryPayload {
 interface ProductOpt {
   id: string;
   name: string;
+  stockQuantity?: number;
 }
 
 export function InventoryManager() {
@@ -170,7 +171,7 @@ export function InventoryManager() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Record Stock Movement / USA Import Batch</CardTitle>
+          <CardTitle>Record Stock Movement / Import Batch</CardTitle>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="grid gap-4 sm:grid-cols-3">
@@ -180,13 +181,23 @@ export function InventoryManager() {
                 value={productId}
                 onValueChange={(v) => setProductId(v ?? "")}
               >
-                <SelectTrigger>
-                  <SelectValue placeholder="Select product" />
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder="Select product">
+                    {(() => {
+                      const selected = products.find((p) => p.id === productId);
+                      return selected
+                        ? `${selected.name}${typeof selected.stockQuantity === "number" ? ` (${selected.stockQuantity} in stock)` : ""}`
+                        : "Select product";
+                    })()}
+                  </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   {products.map((p) => (
                     <SelectItem key={p.id} value={p.id}>
                       {p.name}
+                      {typeof p.stockQuantity === "number"
+                        ? ` (${p.stockQuantity})`
+                        : ""}
                     </SelectItem>
                   ))}
                 </SelectContent>

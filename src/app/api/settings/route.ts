@@ -5,12 +5,19 @@ import { requireApiPermission } from "@/lib/auth-server";
 import { getDatabase } from "@/lib/mongodb";
 import { logAuditEvent } from "@/lib/services/audit";
 
+import { DEFAULT_COMPANY_NAME } from "@/lib/services/store-settings";
+
 const settingsSchema = z.object({
+  companyName: z.string().trim().min(1).max(80).optional().or(z.literal("")),
   insideDhakaCharge: z.number().min(0),
   outsideDhakaCharge: z.number().min(0),
   freeShippingThreshold: z.number().positive().nullable().optional(),
   whatsappNumber: z.string().trim().max(30).optional().or(z.literal("")),
   supportEmail: z.string().email().optional().or(z.literal("")),
+  instagramUrl: z.string().trim().url().optional().or(z.literal("")),
+  facebookUrl: z.string().trim().url().optional().or(z.literal("")),
+  tiktokUrl: z.string().trim().url().optional().or(z.literal("")),
+  youtubeUrl: z.string().trim().url().optional().or(z.literal("")),
 });
 
 export async function GET() {
@@ -23,7 +30,13 @@ export async function GET() {
     db.collection("site_settings").findOne({ key: "support" }),
   ]);
 
+  const rawCompanyName =
+    typeof supportDoc?.companyName === "string"
+      ? supportDoc.companyName.trim()
+      : "";
+
   return NextResponse.json({
+    companyName: rawCompanyName || DEFAULT_COMPANY_NAME,
     insideDhakaCharge:
       typeof shippingDoc?.insideDhakaCharge === "number"
         ? shippingDoc.insideDhakaCharge
@@ -38,6 +51,10 @@ export async function GET() {
         : null,
     whatsappNumber: (supportDoc?.whatsappNumber as string | undefined) ?? "",
     supportEmail: (supportDoc?.supportEmail as string | undefined) ?? "",
+    instagramUrl: (supportDoc?.instagramUrl as string | undefined) ?? "",
+    facebookUrl: (supportDoc?.facebookUrl as string | undefined) ?? "",
+    tiktokUrl: (supportDoc?.tiktokUrl as string | undefined) ?? "",
+    youtubeUrl: (supportDoc?.youtubeUrl as string | undefined) ?? "",
   });
 }
 
@@ -78,8 +95,14 @@ export async function PUT(request: Request) {
       {
         $set: {
           key: "support",
+          companyName:
+            parsed.data.companyName?.trim() || DEFAULT_COMPANY_NAME,
           whatsappNumber: parsed.data.whatsappNumber ?? "",
           supportEmail: parsed.data.supportEmail ?? "",
+          instagramUrl: parsed.data.instagramUrl ?? "",
+          facebookUrl: parsed.data.facebookUrl ?? "",
+          tiktokUrl: parsed.data.tiktokUrl ?? "",
+          youtubeUrl: parsed.data.youtubeUrl ?? "",
           updatedAt: now,
         },
       },

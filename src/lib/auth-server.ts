@@ -1,9 +1,15 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { NextResponse } from "next/server";
+import { ObjectId } from "mongodb";
 import type { UserRole } from "@/constants/collections";
 import { auth, type Session } from "@/lib/auth";
-import { hasPermission, type Permission } from "@/lib/permissions/rbac";
+import { dbCollections } from "@/lib/db/collections";
+import {
+  hasPermission,
+  isAdminPanelRole,
+  type Permission,
+} from "@/lib/permissions/rbac";
 
 export interface AuthenticatedSession {
   session: Session["session"];
@@ -11,6 +17,8 @@ export interface AuthenticatedSession {
     role: UserRole;
     isActive: boolean;
     phone?: string | null;
+    customRoleTitle?: string | null;
+    customPermissions?: Permission[] | null;
   };
 }
 
@@ -28,7 +36,41 @@ export async function getServerSession(): Promise<AuthenticatedSession | null> {
   }
 
   const user = session.user as AuthenticatedSession["user"];
-  if (user.isActive === false) {
+  let role = (user.role ?? "CUSTOMER") as UserRole;
+  let isActive = user.isActive ?? true;
+  let customRoleTitle: string | null = null;
+  let customPermissions: Permission[] | null = null;
+
+  if (isAdminPanelRole(role)) {
+    try {
+      const usersCol = await dbCollections.users();
+      const dbUser = await usersCol.findOne(
+        { _id: new ObjectId(user.id) },
+        {
+          projection: {
+            role: 1,
+            isActive: 1,
+            customRoleTitle: 1,
+            customPermissions: 1,
+          },
+        }
+      );
+      if (dbUser) {
+        role = (dbUser.role ?? role) as UserRole;
+        isActive = dbUser.isActive !== false;
+        const rawTitle = (dbUser as { customRoleTitle?: unknown }).customRoleTitle;
+        customRoleTitle = typeof rawTitle === "string" ? rawTitle : null;
+        const rawPerms = (dbUser as { customPermissions?: unknown }).customPermissions;
+        customPermissions = Array.isArray(rawPerms)
+          ? (rawPerms as Permission[])
+          : null;
+      }
+    } catch {
+      // Fallback to session fields if DB lookup fails
+    }
+  }
+
+  if (isActive === false) {
     return null;
   }
 
@@ -36,8 +78,10 @@ export async function getServerSession(): Promise<AuthenticatedSession | null> {
     session: session.session,
     user: {
       ...user,
-      role: (user.role ?? "CUSTOMER") as UserRole,
-      isActive: user.isActive ?? true,
+      role,
+      isActive,
+      customRoleTitle,
+      customPermissions,
     },
   };
 }
@@ -84,7 +128,7 @@ export async function requirePermission(
   if (!session) {
     redirect(redirectTo);
   }
-  if (!hasPermission(session.user.role, permission)) {
+  if (!hasPermission(session.user.role, permission, session.user.customPermissions)) {
     redirect("/admin/dashboard");
   }
   return session;
@@ -122,7 +166,13 @@ export async function requireApiPermission(permission: Permission): Promise<
     return authResult;
   }
 
-  if (!hasPermission(authResult.session.user.role, permission)) {
+  if (
+    !hasPermission(
+      authResult.session.user.role,
+      permission,
+      authResult.session.user.customPermissions
+    )
+  ) {
     return {
       session: null,
       errorResponse: NextResponse.json(
