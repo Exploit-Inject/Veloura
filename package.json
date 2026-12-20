@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --experimental-strip-types --test tests/core.test.ts",
+    "test": "node --experimental-strip-types --test tests/core.test.ts tests/security-regression.test.ts",
     "bootstrap:admin": "node --env-file=.env scripts/bootstrap-super-admin.mjs"
   },
   "dependencies": {
@@ -23,6 +23,7 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "shadcn": "^4.24.1",
+    "sharp": "^0.35.6",
     "sonner": "^2.0.8",
     "tw-animate-css": "^1.5.0",
     "zod": "^4.6.7"

@@ -132,3 +132,12 @@
 - **Git Object Format:** Repository `Exploit-Inject/Veloura` uses SHA-256 object format.
 - **Better Auth Collection Naming:** `usePlural: true` enabled on `mongodbAdapter` to align with `users`, `sessions`, `accounts`, `verifications`.
 - **Environment Files:** Existing `.env` is preserved locally and never committed; no `.env*` files are tracked in Git.
+
+---
+
+## Security Audit & Hardening (Completed)
+- **Distributed Rate Limiting & Trusted Proxy IP:** Added MongoDB-backed `checkDistributedRateLimit` (TTL index on `rate_limits`) with bounded in-memory fallback and `TRUST_PROXY`-aware `getClientIp` in `src/lib/security/rate-limit.ts`, wired into `/api/auth/[...all]`, `/api/checkout`, `/api/contact`, and `/api/uploads`.
+- **Secure Image Processing (`sharp`):** Added `sanitizeAndReencodeImage` in `src/lib/services/image-storage.ts` to decode uploads with Sharp (`failOn: "error"`, `100 MP` limit), strip EXIF/XMP/ICC metadata, and re-encode into clean JPEG/PNG/WebP before Cloudinary upload.
+- **Distributed Rate-Limit Outage Policy:** Added explicit `fail-closed` (`503` on DB outage for `auth`, `checkout`, `uploads`) and `fallback-memory` (`/api/contact`) outage policies in `src/lib/security/rate-limit.ts` and `src/lib/security/distributed-rate-limit.ts`.
+- **Content Security Policy (Report-Only):** Added `Content-Security-Policy-Report-Only` in `next.config.ts` tailored to Next.js, Better Auth, and Cloudinary.
+- **Automated Regression Tests:** Added `tests/security-regression.test.ts` (Sharp sanitization, outage policies, proxy IP spoofing, CSV injection, RBAC) alongside `tests/core.test.ts`.

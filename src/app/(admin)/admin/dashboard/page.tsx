@@ -1,11 +1,9 @@
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { AdminShell } from "@/components/admin/admin-shell";
 import { formatBDT } from "@/components/shared/price-display";
 import { requireRole } from "@/lib/auth-server";
 import { dbCollections } from "@/lib/db/collections";
-import { getPermissionsForRole } from "@/lib/permissions/rbac";
 
 export const dynamic = "force-dynamic";
 
@@ -14,7 +12,6 @@ export default async function AdminDashboardPage() {
     ["SUPER_ADMIN", "ADMIN", "STAFF"],
     "/admin/login"
   );
-  const permissions = getPermissionsForRole(session.user.role);
 
   const [ordersCol, productsCol, usersCol] = await Promise.all([
     dbCollections.orders(),
@@ -71,13 +68,15 @@ export default async function AdminDashboardPage() {
   ];
 
   return (
-    <AdminShell
-      title="Admin Dashboard"
-      subtitle={`Signed in as ${session.user.email}`}
-      userName={session.user.name}
-      userRole={session.user.role}
-    >
-      <div className="space-y-6">
+    <div className="space-y-6">
+      <div>
+        <h1 className="font-serif text-2xl font-medium tracking-tight">
+          Admin Dashboard
+        </h1>
+        <p className="text-sm text-muted-foreground">
+          Signed in as {session.user.email}
+        </p>
+      </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {stats.map((s) => (
             <Card key={s.label}>
@@ -93,7 +92,7 @@ export default async function AdminDashboardPage() {
           ))}
         </div>
 
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className="grid gap-6">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between">
               <CardTitle className="text-base">Recent Orders</CardTitle>
@@ -130,21 +129,7 @@ export default async function AdminDashboardPage() {
               )}
             </CardContent>
           </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Active Role Permissions</CardTitle>
-            </CardHeader>
-            <CardContent className="flex flex-wrap gap-2">
-              {permissions.map((permission) => (
-                <Badge key={permission} variant="outline">
-                  {permission}
-                </Badge>
-              ))}
-            </CardContent>
-          </Card>
         </div>
       </div>
-    </AdminShell>
   );
 }

@@ -1,9 +1,11 @@
 import { NextResponse } from "next/server";
 import { requireApiPermission } from "@/lib/auth-server";
+import { checkDistributedRateLimit } from "@/lib/security/distributed-rate-limit";
+import { getClientIp } from "@/lib/security/rate-limit";
 import {
   isCloudinaryConfigured,
+  sanitizeAndReencodeImage,
   uploadProductImage,
-  validateImageFile,
 } from "@/lib/services/image-storage";
 
 export async function GET() {
@@ -17,6 +19,25 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const ip = getClientIp(request);
+  const rate = await checkDistributedRateLimit(`upload:${ip}`, 20, 60_000, {
+    outagePolicy: "fail-closed",
+  });
+  if (!rate.allowed) {
+    return NextResponse.json(
+      {
+        error:
+          rate.mode === "fail-closed"
+            ? "Service temporarily unavailable for security verification."
+            : "Too many upload requests. Please wait.",
+      },
+      {
+        status: rate.mode === "fail-closed" ? 503 : 429,
+        headers: { "Retry-After": String(rate.retryAfterSeconds) },
+      }
+    );
+  }
+
   const { errorResponse } = await requireApiPermission("products:write");
   if (errorResponse) return errorResponse;
 
@@ -38,9 +59,16 @@ export async function POST(request: Request) {
     );
   }
 
-  const validationError = validateImageFile(file);
-  if (validationError) {
-    return NextResponse.json({ error: validationError }, { status: 400 });
+  try {
+    await sanitizeAndReencodeImage(file);
+  } catch (err) {
+    return NextResponse.json(
+      {
+        error:
+          err instanceof Error ? err.message : "Invalid or malformed image.",
+      },
+      { status: 400 }
+    );
   }
 
   if (!isCloudinaryConfigured()) {

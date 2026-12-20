@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { requireApiPermission } from "@/lib/auth-server";
 import { dbCollections } from "@/lib/db/collections";
+import { escapeCsvCell } from "@/lib/security/csv";
 import { logAuditEvent } from "@/lib/services/audit";
 import type { ProductDocument } from "@/types/database";
 
@@ -21,7 +22,7 @@ const CSV_HEADERS = [
   "description",
   "imageUrl",
   "isFeatured",
-  "isBestSeller",
+  "isFlashSale",
   "isPublished",
 ] as const;
 
@@ -48,14 +49,6 @@ function parseCsvLine(line: string): string[] {
   }
   result.push(current.trim());
   return result;
-}
-
-function escapeCsvCell(value: string | number | boolean | null | undefined): string {
-  const str = value === null || value === undefined ? "" : String(value);
-  if (/[",\n\r]/.test(str)) {
-    return `"${str.replace(/"/g, '""')}"`;
-  }
-  return str;
 }
 
 export async function GET(request: Request) {
@@ -127,7 +120,7 @@ export async function GET(request: Request) {
       p.description,
       p.images[0]?.url ?? "",
       p.isFeatured,
-      p.isBestSeller,
+      p.isFlashSale ?? false,
       p.isPublished,
     ]
       .map(escapeCsvCell)
@@ -335,7 +328,7 @@ export async function POST(request: Request) {
       batchInformation: null,
       expiryDate: null,
       isFeatured: row.isFeatured === "true",
-      isBestSeller: row.isBestSeller === "true",
+      isFlashSale: row.isFlashSale === "true",
       isPublished: row.isPublished === "true",
       isArchived: false,
       createdAt: now,

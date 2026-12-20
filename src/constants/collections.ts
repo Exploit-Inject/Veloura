@@ -1,5 +1,5 @@
 /**
- * Central registry of all MongoDB collection names used across Veloura.
+ * Central registry of all MongoDB collection names used across Volerio.
  * Authentication collections (`user`, `session`, `account`, `verification` or
  * pluralized equivalents) are kept compatible with Better Auth's MongoDB adapter.
  */

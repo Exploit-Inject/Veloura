@@ -1,18 +1,20 @@
-import { AdminShell } from "@/components/admin/admin-shell";
 import { ProductManager } from "@/components/admin/product-manager";
 import { requirePermission } from "@/lib/auth-server";
 
 export default async function AdminProductsPage() {
-  const session = await requirePermission("products:read", "/admin/login");
+  await requirePermission("products:read", "/admin/login");
 
   return (
-    <AdminShell
-      title="Product Management"
-      subtitle="Create, edit, publish, and import/export products."
-      userName={session.user.name}
-      userRole={session.user.role}
-    >
+    <div className="space-y-6">
+      <div>
+        <h1 className="font-serif text-2xl font-medium tracking-tight">
+          Product Management
+        </h1>
+        <p className="text-sm text-muted-foreground">
+          Create, edit, publish, and import/export products.
+        </p>
+      </div>
       <ProductManager />
-    </AdminShell>
+    </div>
   );
 }

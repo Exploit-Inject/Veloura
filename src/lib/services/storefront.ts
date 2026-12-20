@@ -31,7 +31,6 @@ export interface StorefrontProduct {
   productSize: string;
   countryOfOrigin: string;
   isFeatured: boolean;
-  isBestSeller: boolean;
 }
 
 export interface StorefrontCategory {
@@ -68,6 +67,7 @@ export interface ShopFilterParams {
   skinType?: string;
   inStock?: boolean;
   sort?: string;
+  filter?: string;
   page?: number;
   limit?: number;
 }
@@ -102,7 +102,6 @@ function serializeProduct(
     productSize: p.productSize,
     countryOfOrigin: p.countryOfOrigin,
     isFeatured: p.isFeatured,
-    isBestSeller: p.isBestSeller,
   };
 }
 
@@ -153,7 +152,31 @@ async function getBrandAndCategoryMaps(): Promise<{
   return { brands, categories, brandMap, categoryMap };
 }
 
-export async function getStorefrontHomeData() {
+export async function recordUserSearch(
+  userId: string,
+  query: string
+): Promise<void> {
+  const trimmed = query.trim();
+  if (!trimmed || !ObjectId.isValid(userId)) return;
+  try {
+    const usersCol = await dbCollections.users();
+    await usersCol.updateOne(
+      { _id: new ObjectId(userId) },
+      {
+        $push: {
+          recentSearches: {
+            $each: [trimmed],
+            $slice: -10,
+          },
+        } as never,
+      }
+    );
+  } catch {
+    // Non-critical search tracking
+  }
+}
+
+export async function getStorefrontHomeData(userId?: string | null) {
   const [productsCol, bannersCol, maps] = await Promise.all([
     dbCollections.products(),
     dbCollections.banners(),
@@ -168,10 +191,9 @@ export async function getStorefrontHomeData() {
   const now = new Date();
   const [
     bannerDocs,
-    featuredDocs,
-    bestSellerDocs,
+    flashSaleDocs,
     newArrivalDocs,
-    usaImportedDocs,
+    hotSaleDocs,
   ] = await Promise.all([
     bannersCol
       .find({
@@ -181,22 +203,104 @@ export async function getStorefrontHomeData() {
       .sort({ sortOrder: 1 })
       .toArray(),
     productsCol
-      .find({ ...baseFilter, isFeatured: true })
-      .sort({ createdAt: -1 })
-      .limit(8)
-      .toArray(),
-    productsCol
-      .find({ ...baseFilter, isBestSeller: true })
+      .find({
+        ...baseFilter,
+        isFlashSale: true,
+      })
       .sort({ createdAt: -1 })
       .limit(8)
       .toArray(),
     productsCol.find(baseFilter).sort({ createdAt: -1 }).limit(8).toArray(),
     productsCol
-      .find({ ...baseFilter, countryOfOrigin: /usa|united states/i })
+      .find({ ...baseFilter, isFeatured: true })
       .sort({ createdAt: -1 })
       .limit(8)
       .toArray(),
   ]);
+
+  // Personalized "For You" recommendations ONLY when user is logged in
+  let forYouProducts: StorefrontProduct[] = [];
+  if (userId && ObjectId.isValid(userId)) {
+    const userObjId = new ObjectId(userId);
+    const [ordersCol, wishlistsCol, usersCol] = await Promise.all([
+      dbCollections.orders(),
+      dbCollections.wishlists(),
+      dbCollections.users(),
+    ]);
+
+    const [pastOrders, wishlist, userDoc] = await Promise.all([
+      ordersCol
+        .find({ userId: userObjId })
+        .sort({ createdAt: -1 })
+        .limit(10)
+        .toArray(),
+      wishlistsCol.findOne({ userId: userObjId }),
+      usersCol.findOne({ _id: userObjId }),
+    ]);
+
+    const boughtIds = new Set<string>();
+    for (const ord of pastOrders) {
+      for (const item of ord.items) {
+        boughtIds.add(item.productId.toString());
+      }
+    }
+
+    const interestProductIds = [
+      ...Array.from(boughtIds).map((id) => new ObjectId(id)),
+      ...(wishlist?.productIds ?? []),
+    ];
+
+    const preferredCategoryIds: ObjectId[] = [];
+    const boughtBrandIds = new Set<string>();
+
+    if (interestProductIds.length > 0) {
+      const interestDocs = await productsCol
+        .find({ _id: { $in: interestProductIds } })
+        .toArray();
+      for (const doc of interestDocs) {
+        preferredCategoryIds.push(doc.categoryId);
+        if (boughtIds.has(doc._id.toString())) {
+          boughtBrandIds.add(doc.brandId.toString());
+        }
+      }
+    }
+
+    const recentSearches =
+      (userDoc as unknown as { recentSearches?: string[] } | null)
+        ?.recentSearches ?? [];
+
+    const excludeIds = Array.from(boughtIds).map((id) => new ObjectId(id));
+    const orClauses: Filter<ProductDocument>[] = [];
+    if (preferredCategoryIds.length > 0) {
+      orClauses.push({ categoryId: { $in: preferredCategoryIds } });
+    }
+    if (recentSearches.length > 0) {
+      const pattern = recentSearches
+        .slice(-3)
+        .map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+        .join("|");
+      if (pattern) {
+        orClauses.push({ name: { $regex: pattern, $options: "i" } });
+        orClauses.push({ shortDescription: { $regex: pattern, $options: "i" } });
+      }
+    }
+    // Also include discounted alternatives from other brands
+    orClauses.push({ salePrice: { $gt: 0 } });
+
+    const recDocs = await productsCol
+      .find({
+        ...baseFilter,
+        ...(excludeIds.length > 0 ? { _id: { $nin: excludeIds } } : {}),
+        ...(orClauses.length > 0 ? { $or: orClauses } : {}),
+      })
+      .sort({ createdAt: -1 })
+      .limit(8)
+      .toArray();
+
+    forYouProducts = recDocs.map((p) =>
+      serializeProduct(p, maps.brandMap, maps.categoryMap)
+    );
+  }
 
   const banners: StorefrontBanner[] = bannerDocs.map((b) => ({
     id: b._id.toString(),
@@ -211,18 +315,16 @@ export async function getStorefrontHomeData() {
     banners,
     categories: maps.categories,
     brands: maps.brands,
-    featuredProducts: featuredDocs.map((p) =>
-      serializeProduct(p, maps.brandMap, maps.categoryMap)
-    ),
-    bestSellers: bestSellerDocs.map((p) =>
+    flashSale: flashSaleDocs.map((p) =>
       serializeProduct(p, maps.brandMap, maps.categoryMap)
     ),
     newArrivals: newArrivalDocs.map((p) =>
       serializeProduct(p, maps.brandMap, maps.categoryMap)
     ),
-    usaImported: usaImportedDocs.map((p) =>
+    hotSale: hotSaleDocs.map((p) =>
       serializeProduct(p, maps.brandMap, maps.categoryMap)
     ),
+    forYou: forYouProducts,
   };
 }
 
@@ -273,6 +375,12 @@ export async function getShopProducts(params: ShopFilterParams) {
     filter.stockQuantity = { $gt: 0 };
   }
 
+  if (params.filter === "flash-sale") {
+    filter.isFlashSale = true;
+  } else if (params.filter === "hot-sale") {
+    filter.isFeatured = true;
+  }
+
   if (params.skinType) {
     filter.skinTypes = params.skinType;
   }
@@ -288,17 +396,39 @@ export async function getShopProducts(params: ShopFilterParams) {
   }
 
   if (params.q?.trim()) {
-    filter.$text = { $search: params.q.trim() };
+    const rawQuery = params.q.trim();
+    const escaped = rawQuery.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const regex = new RegExp(escaped, "i");
+
+    const matchingBrandIds = maps.brands
+      .filter((b) => regex.test(b.name))
+      .map((b) => new ObjectId(b.id));
+    const matchingCategoryIds = maps.categories
+      .filter((c) => regex.test(c.name))
+      .map((c) => new ObjectId(c.id));
+
+    const orConditions: Filter<ProductDocument>[] = [
+      { name: { $regex: regex } },
+      { shortDescription: { $regex: regex } },
+      { description: { $regex: regex } },
+      { sku: { $regex: regex } },
+    ];
+    if (matchingBrandIds.length > 0) {
+      orConditions.push({ brandId: { $in: matchingBrandIds } });
+    }
+    if (matchingCategoryIds.length > 0) {
+      orConditions.push({ categoryId: { $in: matchingCategoryIds } });
+    }
+
+    filter.$or = orConditions;
   }
 
   let sort: Sort = { createdAt: -1 };
   if (params.sort === "price-asc") sort = { regularPrice: 1 };
   else if (params.sort === "price-desc") sort = { regularPrice: -1 };
-  else if (params.sort === "bestsellers")
-    sort = { isBestSeller: -1, createdAt: -1 };
 
   const page = Math.max(1, params.page ?? 1);
-  const limit = Math.min(48, Math.max(1, params.limit ?? 12));
+  const limit = Math.min(48, Math.max(1, params.limit ?? 48));
   const skip = (page - 1) * limit;
 
   const [docs, total] = await Promise.all([

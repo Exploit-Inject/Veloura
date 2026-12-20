@@ -43,6 +43,7 @@ const ADMIN_PERMISSIONS: readonly Permission[] = [
   "reviews:moderate",
   "content:manage",
   "reports:read",
+  "admin_users:manage",
 ];
 
 const STAFF_PERMISSIONS: readonly Permission[] = [
@@ -67,14 +68,32 @@ export function isAdminPanelRole(role: string | undefined | null): role is Exclu
 
 export function hasPermission(
   role: UserRole | string | undefined | null,
-  permission: Permission
+  permission: Permission,
+  customPermissions?: readonly string[] | null
 ): boolean {
   if (!role || !(role in ROLE_PERMISSIONS)) {
     return false;
   }
+  if (role === "SUPER_ADMIN") {
+    return true;
+  }
+  if (Array.isArray(customPermissions)) {
+    return customPermissions.includes(permission);
+  }
   return ROLE_PERMISSIONS[role as UserRole].includes(permission);
 }
 
-export function getPermissionsForRole(role: UserRole): readonly Permission[] {
+export function getPermissionsForRole(
+  role: UserRole,
+  customPermissions?: readonly string[] | null
+): readonly Permission[] {
+  if (role === "SUPER_ADMIN") {
+    return ALL_PERMISSIONS;
+  }
+  if (Array.isArray(customPermissions)) {
+    return customPermissions.filter((p): p is Permission =>
+      (PERMISSIONS as readonly string[]).includes(p)
+    );
+  }
   return ROLE_PERMISSIONS[role] ?? [];
 }

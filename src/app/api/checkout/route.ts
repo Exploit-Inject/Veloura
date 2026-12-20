@@ -7,6 +7,8 @@ import {
 } from "@/config/shipping";
 import { getServerSession } from "@/lib/auth-server";
 import { dbCollections } from "@/lib/db/collections";
+import { checkDistributedRateLimit } from "@/lib/security/distributed-rate-limit";
+import { getClientIp } from "@/lib/security/rate-limit";
 import { checkoutSchema } from "@/lib/validations/checkout";
 import type { OrderItem } from "@/types/database";
 
@@ -22,6 +24,25 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const ip = getClientIp(request);
+  const rate = await checkDistributedRateLimit(`checkout:${ip}`, 15, 60_000, {
+    outagePolicy: "fail-closed",
+  });
+  if (!rate.allowed) {
+    return NextResponse.json(
+      {
+        error:
+          rate.mode === "fail-closed"
+            ? "Checkout temporarily unavailable. Please try again shortly."
+            : "Too many checkout attempts. Please wait a moment.",
+      },
+      {
+        status: rate.mode === "fail-closed" ? 503 : 429,
+        headers: { "Retry-After": String(rate.retryAfterSeconds) },
+      }
+    );
+  }
+
   let body: unknown;
   try {
     body = await request.json();
@@ -195,6 +216,65 @@ export async function POST(request: Request) {
       );
     }
 
+    if (
+      coupon.perCustomerLimit !== null &&
+      coupon.perCustomerLimit !== undefined
+    ) {
+      const customerIdentityOr: Record<string, unknown>[] = [
+        { customerEmail: parsed.data.email.toLowerCase() },
+        { customerPhone: parsed.data.phone },
+      ];
+      if (session) {
+        customerIdentityOr.push({ userId: new ObjectId(session.user.id) });
+      }
+      const customerUses = await ordersCol.countDocuments({
+        couponCode: code,
+        orderStatus: { $ne: "CANCELLED" },
+        $or: customerIdentityOr,
+      });
+      if (customerUses >= coupon.perCustomerLimit) {
+        for (const resv of reservedItems) {
+          await productsCol.updateOne(
+            { _id: resv.productId },
+            { $inc: { stockQuantity: resv.quantity } }
+          );
+        }
+        return NextResponse.json(
+          { error: `Coupon '${code}' usage limit reached for this customer.` },
+          { status: 400 }
+        );
+      }
+    }
+
+    // Atomically claim coupon usage slot to prevent concurrent race conditions
+    const claimFilter =
+      coupon.usageLimit !== null && coupon.usageLimit !== undefined
+        ? {
+            _id: coupon._id,
+            isActive: true,
+            $expr: { $lt: ["$usedCount", coupon.usageLimit] },
+          }
+        : { _id: coupon._id, isActive: true };
+
+    const claimedCoupon = await couponsCol.findOneAndUpdate(
+      claimFilter,
+      { $inc: { usedCount: 1 }, $set: { updatedAt: now } },
+      { returnDocument: "after" }
+    );
+
+    if (!claimedCoupon) {
+      for (const resv of reservedItems) {
+        await productsCol.updateOne(
+          { _id: resv.productId },
+          { $inc: { stockQuantity: resv.quantity } }
+        );
+      }
+      return NextResponse.json(
+        { error: `Coupon '${code}' is no longer available.` },
+        { status: 400 }
+      );
+    }
+
     discountAmount =
       coupon.discountType === "PERCENTAGE"
         ? Math.round((subtotal * coupon.discountValue) / 100)
@@ -207,11 +287,6 @@ export async function POST(request: Request) {
     }
     discountAmount = Math.min(discountAmount, subtotal);
     appliedCoupon = code;
-
-    await couponsCol.updateOne(
-      { _id: coupon._id },
-      { $inc: { usedCount: 1 }, $set: { updatedAt: now } }
-    );
   }
 
   const deliveryCharge = calculateDeliveryCharge(

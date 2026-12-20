@@ -45,7 +45,7 @@ export const productInputSchema = z
     batchInformation: z.string().trim().max(200).nullable().optional(),
     expiryDate: z.coerce.date().nullable().optional(),
     isFeatured: z.boolean().default(false),
-    isBestSeller: z.boolean().default(false),
+    isFlashSale: z.boolean().default(false),
     isPublished: z.boolean().default(false),
   })
   .refine(
@@ -92,8 +92,8 @@ export const brandInputSchema = z.object({
 export const addressInputSchema = z.object({
   label: z.string().trim().min(1).max(50),
   fullName: z.string().trim().min(2).max(120),
-  phone: z.string().trim().min(7).max(20),
-  addressLine: z.string().trim().min(5).max(300),
+  phone: z.string().trim().min(5).max(20),
+  addressLine: z.string().trim().min(3).max(300),
   city: z.string().trim().min(2).max(100),
   area: z.string().trim().min(2).max(100),
   postalCode: z.string().trim().max(20).nullable().optional(),

@@ -1,9 +1,14 @@
-# Veloura Security Guidelines
+# Volerio (Veloura) Security Guidelines
 
-1. **Server-Side Auth & RBAC:** Every protected API route and Server Component validates Better Auth sessions and RBAC permissions (`src/lib/auth-server.ts`, `src/lib/permissions/rbac.ts`). Client-side checks are never trusted.
-2. **Privilege Escalation Prevention:** `role` and `isActive` have `input: false` in Better Auth `additionalFields`, and there is no public admin registration endpoint.
-3. **Server-Authoritative Pricing & Stock:** Checkout (`POST /api/checkout`) and cart validation (`POST /api/cart/validate`) always compute prices, coupons, shipping, and atomic stock deductions (`$gte: qty`) on the server.
-4. **HTTP Security Headers:** Configured in `next.config.ts` (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`).
-5. **Rate Limiting:** `src/lib/security/rate-limit.ts` provides sliding-window rate limiting for sensitive endpoints.
-6. **Secrets & Environment:** `.env*` is excluded by `.gitignore`. Never commit or log credentials.
-7. **Audit Logging:** Sensitive admin mutations write immutable entries to `audit_logs`.
+1. **Server-Side Auth & RBAC:** Every protected API route, Server Component, and Admin Layout (`src/app/(admin)/admin/layout.tsx`) validates Better Auth sessions and RBAC permissions (`src/lib/auth-server.ts`, `src/lib/permissions/rbac.ts`). Custom team member roles (`customRoleTitle`, `customPermissions`) are loaded server-side from MongoDB and enforced on every request. Client-side checks are never trusted.
+2. **Privilege Escalation Prevention:** `role` and `isActive` have `input: false` in Better Auth `additionalFields`, there is no public admin registration endpoint, and `ADMIN` users cannot modify `SUPER_ADMIN` accounts or assign permissions they do not hold.
+3. **Server-Authoritative Pricing, Coupons & Stock:** Checkout (`POST /api/checkout`) and cart validation (`POST /api/cart/validate`) compute prices, shipping, and atomic stock deductions (`$gte: qty`) on the server. Coupon `usageLimit` is claimed atomically (`$expr: { $lt: ["$usedCount", "$usageLimit"] }`) and `perCustomerLimit` is enforced against non-cancelled orders.
+4. **Distributed Rate Limiting & Trusted Proxy IP:** `src/lib/security/rate-limit.ts` provides a MongoDB-backed distributed rate limiter (`rate_limits` TTL collection) with a bounded in-memory fallback, wired into `/api/auth/[...all]`, `/api/checkout`, `/api/contact`, and `/api/uploads`. Client `X-Forwarded-For` is ignored unless `TRUST_PROXY=true` (preferring edge-verified headers like `x-vercel-forwarded-for` and `cf-connecting-ip`).
+5. **Image Upload Validation:** `src/lib/services/image-storage.ts` validates MIME type, matching file extension, size (<= 5 MB), structural PNG/JPEG/WebP headers and dimensions, and explicitly rejects SVG/HTML/polyglot `<script>` payloads.
+6. **CSV Formula Injection Protection:** `src/lib/security/csv.ts` neutralizes formula-leading cells (`=`, `+`, `-`, `@`, `|`, leading whitespace/control characters, NUL bytes) across product and report CSV exports.
+7. **HTTP Security Headers:** Configured in `next.config.ts` (`X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `X-DNS-Prefetch-Control: off`, `X-Permitted-Cross-Domain-Policies: none`, `Permissions-Policy`, and production-only `Strict-Transport-Security`).
+8. **Secrets & Environment:** `.env*` and `USERS.md` are excluded from commits and never exposed in code, logs, or API responses.
+9. **Audit Logging:** Sensitive admin mutations write immutable entries to `audit_logs`.
+10. **Known Residual Risks / External Dependencies:**
+    - Full pixel-level image re-encoding is delegated to Cloudinary when configured; in environments without Cloudinary, structural header validation is enforced.
+    - For multi-instance deployments behind custom reverse proxies, ensure `TRUST_PROXY=true` is set only when the proxy overwrites/appends `X-Forwarded-For`.

@@ -2,17 +2,8 @@
 
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Search, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { ChevronDown, ChevronUp, Search, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import type {
   StorefrontBrand,
   StorefrontCategory,
@@ -24,26 +15,97 @@ interface ShopFiltersProps {
 }
 
 const SKIN_TYPES = ["Normal", "Dry", "Oily", "Combination", "Sensitive"];
+const MIN_PRICE_OPTIONS = ["", "500", "1000", "1500", "2000", "3000"];
+const MAX_PRICE_OPTIONS = ["1000", "2000", "3000", "5000", "10000", ""];
+
+function FilterSection({
+  title,
+  defaultOpen = true,
+  children,
+}: {
+  title: string;
+  defaultOpen?: boolean;
+  children: React.ReactNode;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
+
+  return (
+    <div className="border-b border-border px-4 py-3.5">
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        className="flex w-full items-center justify-between text-left"
+      >
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-foreground">
+          {title}
+        </span>
+        {open ? (
+          <ChevronUp className="h-3.5 w-3.5 text-muted-foreground" />
+        ) : (
+          <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
+        )}
+      </button>
+      {open && <div className="mt-3">{children}</div>}
+    </div>
+  );
+}
 
 export function ShopFilters({ categories, brands }: ShopFiltersProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
 
   const [q, setQ] = useState(searchParams.get("q") ?? "");
-  const [minPrice, setMinPrice] = useState(searchParams.get("minPrice") ?? "");
-  const [maxPrice, setMaxPrice] = useState(searchParams.get("maxPrice") ?? "");
+  const [brandQuery, setBrandQuery] = useState("");
 
-  const currentCategory = searchParams.get("category") ?? "all";
-  const currentBrand = searchParams.get("brand") ?? "all";
-  const currentSkinType = searchParams.get("skinType") ?? "all";
-  const currentSort = searchParams.get("sort") ?? "newest";
+  const currentCategory = searchParams.get("category") ?? "";
+  const currentBrand = searchParams.get("brand") ?? "";
+  const currentSkinType = searchParams.get("skinType") ?? "";
+  const currentMinPrice = searchParams.get("minPrice") ?? "";
+  const currentMaxPrice = searchParams.get("maxPrice") ?? "";
   const currentInStock = searchParams.get("inStock") === "true";
+
+  const activeChips: Array<{ label: string; clear: () => void }> = [];
+  if (currentCategory) {
+    const catName =
+      categories.find((c) => c.slug === currentCategory)?.name ??
+      currentCategory;
+    activeChips.push({
+      label: catName,
+      clear: () => updateParams({ category: null }),
+    });
+  }
+  if (currentBrand) {
+    const brandName =
+      brands.find((b) => b.slug === currentBrand)?.name ?? currentBrand;
+    activeChips.push({
+      label: brandName,
+      clear: () => updateParams({ brand: null }),
+    });
+  }
+  if (currentSkinType) {
+    activeChips.push({
+      label: currentSkinType,
+      clear: () => updateParams({ skinType: null }),
+    });
+  }
+  if (currentMinPrice || currentMaxPrice) {
+    activeChips.push({
+      label: `৳${currentMinPrice || "0"} – ${currentMaxPrice ? `৳${currentMaxPrice}` : "Any"}`,
+      clear: () => updateParams({ minPrice: null, maxPrice: null }),
+    });
+  }
+  if (currentInStock) {
+    activeChips.push({
+      label: "In Stock",
+      clear: () => updateParams({ inStock: null }),
+    });
+  }
 
   function updateParams(updates: Record<string, string | null>) {
     const next = new URLSearchParams(searchParams.toString());
     next.delete("page");
     for (const [key, val] of Object.entries(updates)) {
-      if (!val || val === "all") {
+      if (!val) {
         next.delete(key);
       } else {
         next.set(key, val);
@@ -53,172 +115,245 @@ export function ShopFilters({ categories, brands }: ShopFiltersProps) {
     router.push(qs ? `/shop?${qs}` : "/shop");
   }
 
-  function handleSearchSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    updateParams({
-      q: q.trim() || null,
-      minPrice: minPrice.trim() || null,
-      maxPrice: maxPrice.trim() || null,
-    });
-  }
-
   function clearAll() {
     setQ("");
-    setMinPrice("");
-    setMaxPrice("");
+    setBrandQuery("");
     router.push("/shop");
   }
 
+  const filteredBrands = brands.filter((b) =>
+    b.name.toLowerCase().includes(brandQuery.trim().toLowerCase())
+  );
+
   return (
-    <aside className="space-y-6 rounded-lg border border-border bg-card p-5">
-      <div className="flex items-center justify-between">
-        <h2 className="font-serif text-xl font-medium">Filters</h2>
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          onClick={clearAll}
-          className="h-8 gap-1 text-xs"
-        >
-          <X className="h-3.5 w-3.5" />
-          Clear
-        </Button>
-      </div>
-
-      <form onSubmit={handleSearchSubmit} className="space-y-4">
-        <div className="space-y-1.5">
-          <Label htmlFor="shop-search">Search</Label>
-          <div className="relative">
-            <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-            <Input
-              id="shop-search"
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder="Product or ingredient..."
-              className="pl-8"
-            />
-          </div>
+    <aside className="h-fit w-full shrink-0 rounded-lg border border-border bg-card text-sm shadow-xs lg:w-[260px]">
+      {/* Header + Active Filter Chips */}
+      <div className="border-b border-border px-4 py-3.5">
+        <div className="flex items-center justify-between">
+          <h2 className="text-base font-semibold text-foreground">Filters</h2>
+          {(activeChips.length > 0 || searchParams.get("q")) && (
+            <button
+              type="button"
+              onClick={clearAll}
+              className="text-[11px] font-semibold uppercase tracking-wide text-[var(--color-veloura-rose)] hover:underline"
+            >
+              Clear All
+            </button>
+          )}
         </div>
 
-        <div className="grid grid-cols-2 gap-2">
-          <div className="space-y-1.5">
-            <Label htmlFor="min-price">Min (BDT)</Label>
-            <Input
-              id="min-price"
-              type="number"
-              min={0}
-              value={minPrice}
-              onChange={(e) => setMinPrice(e.target.value)}
-              placeholder="0"
-            />
+        {activeChips.length > 0 && (
+          <div className="mt-2.5 flex flex-wrap gap-1.5">
+            {activeChips.map((chip) => (
+              <button
+                key={chip.label}
+                type="button"
+                onClick={chip.clear}
+                className="inline-flex items-center gap-1 rounded bg-secondary px-2 py-1 text-[11px] font-medium text-foreground transition-colors hover:bg-accent"
+              >
+                <span>&times;</span>
+                <span>{chip.label}</span>
+              </button>
+            ))}
           </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="max-price">Max (BDT)</Label>
-            <Input
-              id="max-price"
-              type="number"
-              min={0}
-              value={maxPrice}
-              onChange={(e) => setMaxPrice(e.target.value)}
-              placeholder="20000"
-            />
-          </div>
-        </div>
-
-        <Button type="submit" variant="secondary" className="w-full" size="sm">
-          Apply Search &amp; Price
-        </Button>
-      </form>
-
-      <div className="space-y-1.5">
-        <Label>Sort By</Label>
-        <Select
-          value={currentSort}
-          onValueChange={(v) => updateParams({ sort: v })}
-        >
-          <SelectTrigger>
-            <SelectValue placeholder="Sort by" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="newest">Newest</SelectItem>
-            <SelectItem value="bestsellers">Best Sellers</SelectItem>
-            <SelectItem value="price-asc">Price: Low to High</SelectItem>
-            <SelectItem value="price-desc">Price: High to Low</SelectItem>
-          </SelectContent>
-        </Select>
+        )}
       </div>
 
-      <div className="space-y-1.5">
-        <Label>Category</Label>
-        <Select
-          value={currentCategory}
-          onValueChange={(v) => updateParams({ category: v })}
-        >
-          <SelectTrigger>
-            <SelectValue placeholder="All Categories" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Categories</SelectItem>
-            {categories.map((cat) => (
-              <SelectItem key={cat.id} value={cat.slug}>
+      {/* Categories */}
+      <FilterSection title="Categories">
+        <ul className="space-y-1">
+          <li>
+            <button
+              type="button"
+              onClick={() => updateParams({ category: null })}
+              className={`w-full rounded px-2 py-1.5 text-left text-xs transition-colors ${
+                !currentCategory
+                  ? "bg-secondary font-semibold text-foreground"
+                  : "text-muted-foreground hover:bg-secondary/50 hover:text-foreground"
+              }`}
+            >
+              All Categories
+            </button>
+          </li>
+          {categories.map((cat) => (
+            <li key={cat.id}>
+              <button
+                type="button"
+                onClick={() =>
+                  updateParams({
+                    category: currentCategory === cat.slug ? null : cat.slug,
+                  })
+                }
+                className={`w-full rounded px-2 py-1.5 text-left text-xs transition-colors ${
+                  currentCategory === cat.slug
+                    ? "bg-secondary font-semibold text-foreground"
+                    : "text-muted-foreground hover:bg-secondary/50 hover:text-foreground"
+                }`}
+              >
                 {cat.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </FilterSection>
 
-      <div className="space-y-1.5">
-        <Label>Brand</Label>
-        <Select
-          value={currentBrand}
-          onValueChange={(v) => updateParams({ brand: v })}
+      {/* Price */}
+      <FilterSection title="Price">
+        <div className="space-y-3">
+          <input
+            type="range"
+            min={0}
+            max={10000}
+            step={250}
+            value={currentMaxPrice ? Number(currentMaxPrice) : 10000}
+            onChange={(e) => {
+              const val = Number(e.target.value);
+              updateParams({
+                maxPrice: val >= 10000 ? null : String(val),
+              });
+            }}
+            aria-label="Maximum price slider"
+            className="h-1.5 w-full cursor-pointer accent-[var(--color-veloura-charcoal)]"
+          />
+
+          <div className="flex items-center gap-2">
+            <select
+              aria-label="Minimum price"
+              value={currentMinPrice}
+              onChange={(e) =>
+                updateParams({ minPrice: e.target.value || null })
+              }
+              className="h-8 w-full rounded border border-input bg-background px-2 text-xs text-foreground"
+            >
+              <option value="">Min</option>
+              {MIN_PRICE_OPTIONS.filter(Boolean).map((p) => (
+                <option key={p} value={p}>
+                  ৳{Number(p).toLocaleString()}
+                </option>
+              ))}
+            </select>
+
+            <span className="text-xs text-muted-foreground">to</span>
+
+            <select
+              aria-label="Maximum price"
+              value={currentMaxPrice}
+              onChange={(e) =>
+                updateParams({ maxPrice: e.target.value || null })
+              }
+              className="h-8 w-full rounded border border-input bg-background px-2 text-xs text-foreground"
+            >
+              {MAX_PRICE_OPTIONS.map((p) => (
+                <option key={p || "max"} value={p}>
+                  {p ? `৳${Number(p).toLocaleString()}` : "৳10000+"}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+      </FilterSection>
+
+      {/* Brand */}
+      <FilterSection title="Brand">
+        <div className="relative mb-2.5">
+          <Search className="pointer-events-none absolute left-2 top-2 h-3.5 w-3.5 text-muted-foreground" />
+          <Input
+            value={brandQuery}
+            onChange={(e) => setBrandQuery(e.target.value)}
+            placeholder="Search Brand"
+            className="h-7 border-0 border-b border-border rounded-none pl-7 text-xs focus-visible:ring-0"
+          />
+        </div>
+        <div className="max-h-44 space-y-2 overflow-y-auto pr-1">
+          {filteredBrands.map((brand) => {
+            const checked = currentBrand === brand.slug;
+            return (
+              <label
+                key={brand.id}
+                className="flex cursor-pointer items-center gap-2.5 rounded px-1 py-0.5 text-xs text-foreground hover:bg-secondary/50"
+              >
+                <input
+                  type="checkbox"
+                  checked={checked}
+                  onChange={() =>
+                    updateParams({ brand: checked ? null : brand.slug })
+                  }
+                  className="h-3.5 w-3.5 accent-[var(--color-veloura-charcoal)]"
+                />
+                <span>{brand.name}</span>
+              </label>
+            );
+          })}
+        </div>
+      </FilterSection>
+
+      {/* Skin Type */}
+      <FilterSection title="Skin Type">
+        <div className="space-y-2">
+          {SKIN_TYPES.map((st) => {
+            const checked = currentSkinType === st;
+            return (
+              <label
+                key={st}
+                className="flex cursor-pointer items-center gap-2.5 rounded px-1 py-0.5 text-xs text-foreground hover:bg-secondary/50"
+              >
+                <input
+                  type="checkbox"
+                  checked={checked}
+                  onChange={() =>
+                    updateParams({ skinType: checked ? null : st })
+                  }
+                  className="h-3.5 w-3.5 accent-[var(--color-veloura-charcoal)]"
+                />
+                <span>{st}</span>
+              </label>
+            );
+          })}
+        </div>
+      </FilterSection>
+
+      {/* Search & Availability */}
+      <FilterSection title="Search & Stock" defaultOpen={true}>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            updateParams({ q: q.trim() || null });
+          }}
+          className="mb-3 flex items-center gap-1.5"
         >
-          <SelectTrigger>
-            <SelectValue placeholder="All Brands" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Brands</SelectItem>
-            {brands.map((brand) => (
-              <SelectItem key={brand.id} value={brand.slug}>
-                {brand.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
+          <Input
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Keyword..."
+            className="h-8 text-xs"
+          />
+          {q && (
+            <button
+              type="button"
+              onClick={() => {
+                setQ("");
+                updateParams({ q: null });
+              }}
+              aria-label="Clear search"
+              className="p-1 text-muted-foreground hover:text-foreground"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          )}
+        </form>
 
-      <div className="space-y-1.5">
-        <Label>Skin Type</Label>
-        <Select
-          value={currentSkinType}
-          onValueChange={(v) => updateParams({ skinType: v })}
-        >
-          <SelectTrigger>
-            <SelectValue placeholder="All Skin Types" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Skin Types</SelectItem>
-            {SKIN_TYPES.map((st) => (
-              <SelectItem key={st} value={st}>
-                {st}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
-
-      <label className="flex cursor-pointer items-center gap-2 text-sm">
-        <input
-          type="checkbox"
-          checked={currentInStock}
-          onChange={(e) =>
-            updateParams({ inStock: e.target.checked ? "true" : null })
-          }
-          className="h-4 w-4 accent-[var(--color-veloura-charcoal)]"
-        />
-        In stock only
-      </label>
+        <label className="flex cursor-pointer items-center gap-2.5 text-xs font-medium text-foreground">
+          <input
+            type="checkbox"
+            checked={currentInStock}
+            onChange={(e) =>
+              updateParams({ inStock: e.target.checked ? "true" : null })
+            }
+            className="h-3.5 w-3.5 accent-[var(--color-veloura-charcoal)]"
+          />
+          <span>Exclude Out of Stock</span>
+        </label>
+      </FilterSection>
     </aside>
   );
 }

@@ -1,18 +1,20 @@
-import { AdminShell } from "@/components/admin/admin-shell";
 import { InventoryManager } from "@/components/admin/inventory-manager";
 import { requirePermission } from "@/lib/auth-server";
 
 export default async function AdminInventoryPage() {
-  const session = await requirePermission("inventory:read", "/admin/login");
+  await requirePermission("inventory:read", "/admin/login");
 
   return (
-    <AdminShell
-      title="Inventory & Batch Management"
-      subtitle="Track stock movements, low-stock alerts, USA import batches, and expiry warnings."
-      userName={session.user.name}
-      userRole={session.user.role}
-    >
+    <div className="space-y-6">
+      <div>
+        <h1 className="font-serif text-2xl font-medium tracking-tight">
+          Inventory &amp; Batch Management
+        </h1>
+        <p className="text-sm text-muted-foreground">
+          Track stock movements, low-stock alerts, import batches, and expiry warnings.
+        </p>
+      </div>
       <InventoryManager />
-    </AdminShell>
+    </div>
   );
 }

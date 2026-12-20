@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
+import { getPublicStoreSettings } from "@/lib/services/store-settings";
 import "./globals.css";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -20,13 +21,16 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
-  title: {
-    default: "Veloura",
-    template: "%s | Veloura",
-  },
-  description: "Premium Beauty & Cosmetics E-commerce Platform.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getPublicStoreSettings();
+  return {
+    title: {
+      default: settings.companyName,
+      template: `%s | ${settings.companyName}`,
+    },
+    description: "Premium Beauty & Cosmetics E-commerce Platform.",
+  };
+}
 
 export default function RootLayout({
   children,

@@ -39,12 +39,10 @@ export default function AdminReportsPage() {
     };
   }, [from, to]);
 
-  function handleExportCsv() {
-    const params = new URLSearchParams({ export: "csv" });
-    if (from) params.set("from", from);
-    if (to) params.set("to", to);
-    window.location.assign(`/api/reports?${params.toString()}`);
-  }
+  const exportParams = new URLSearchParams({ export: "csv" });
+  if (from) exportParams.set("from", from);
+  if (to) exportParams.set("to", to);
+  const exportHref = `/api/reports?${exportParams.toString()}`;
 
   return (
     <div className="mx-auto max-w-5xl space-y-6 p-6">
@@ -79,7 +77,12 @@ export default function AdminReportsPage() {
             className="bg-card"
           />
         </div>
-        <Button variant="outline" onClick={handleExportCsv} className="gap-1.5">
+        <Button
+          variant="outline"
+          nativeButton={false}
+          render={<a href={exportHref} download />}
+          className="gap-1.5"
+        >
           <Download className="h-4 w-4" />
           Export CSV
         </Button>

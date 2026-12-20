@@ -98,7 +98,7 @@ export default function AdminCouponsPage() {
               <Input
                 value={code}
                 onChange={(e) => setCode(e.target.value.toUpperCase())}
-                placeholder="VELOURA10"
+                placeholder="VOLERIO10"
                 required
               />
             </div>

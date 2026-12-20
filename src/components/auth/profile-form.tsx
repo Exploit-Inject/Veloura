@@ -10,12 +10,14 @@ interface ProfileFormProps {
   initialName: string;
   initialPhone: string;
   email: string;
+  onProfileUpdated?: (updated: { name: string; phone: string }) => void;
 }
 
 export function ProfileForm({
   initialName,
   initialPhone,
   email,
+  onProfileUpdated,
 }: ProfileFormProps) {
   const router = useRouter();
   const [name, setName] = useState(initialName);
@@ -48,6 +50,7 @@ export function ProfileForm({
       }
 
       setMessage({ type: "success", text: "Profile updated successfully." });
+      onProfileUpdated?.({ name: name.trim(), phone: phone.trim() });
       router.refresh();
     } catch {
       setMessage({

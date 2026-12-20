@@ -1,9 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Heart, Menu, Search, ShoppingBag, User } from "lucide-react";
+import {
+  Heart,
+  Menu,
+  Phone,
+  Search,
+  ShoppingBag,
+  User,
+} from "lucide-react";
 import { useCart } from "@/components/storefront/cart-provider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,19 +23,27 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 
-const NAV_LINKS = [
-  { label: "Shop All", href: "/shop" },
-  { label: "Best Sellers", href: "/shop?sort=bestsellers" },
-  { label: "New Arrivals", href: "/shop?sort=newest" },
-  { label: "About", href: "/about" },
-  { label: "Contact", href: "/contact" },
-];
-
 export function StorefrontHeader() {
   const router = useRouter();
   const { itemCount } = useCart();
   const [query, setQuery] = useState("");
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [hotline, setHotline] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/settings/public")
+      .then((r) =>
+        r.ok ? (r.json() as Promise<{ whatsappNumber?: string }>) : null
+      )
+      .then((d) => {
+        if (active && d?.whatsappNumber) setHotline(d.whatsappNumber);
+      })
+      .catch(() => { });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   function handleSearch(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -36,9 +52,28 @@ export function StorefrontHeader() {
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border/80 bg-background/95 backdrop-blur-sm">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center gap-3">
+    <header className="sticky top-0 z-40 border-b border-border bg-card shadow-xs">
+      {/* Top Utility Bar */}
+      <div className="bg-primary text-primary-foreground">
+        <div className="mx-auto flex h-8 max-w-7xl items-center justify-between px-4 text-[11px] sm:px-6 lg:px-8">
+          <span className="font-medium tracking-wide">
+            Your beauty. Your choice.
+          </span>
+          <div className="flex items-center gap-3">
+            <Link href="/contact" className="hover:underline">
+              Contact us
+            </Link>
+            <span className="opacity-40">|</span>
+            <Link href="/faq" className="hover:underline">
+              Help &amp; FAQs
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      {/* Main Header Row */}
+      <div className="mx-auto flex min-h-20 max-w-7xl items-center justify-between gap-3 px-4 py-2 sm:gap-6 sm:px-6 lg:px-8">
+        <div className="flex items-center gap-2 sm:gap-4">
           <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
             <SheetTrigger
               render={
@@ -52,91 +87,168 @@ export function StorefrontHeader() {
             >
               <Menu className="h-5 w-5" />
             </SheetTrigger>
-            <SheetContent side="left" className="w-72 bg-background">
-              <SheetHeader>
-                <SheetTitle className="font-serif text-2xl tracking-wide">
-                  VELOURA
+            <SheetContent side="left" className="flex w-80 flex-col bg-background p-0">
+              <SheetHeader className="border-b border-border px-5 py-4 text-left">
+                <SheetTitle className="flex items-center">
+                  <Image
+                    src="/images/logo/logo.png"
+                    alt="Volerio"
+                    width={180}
+                    height={58}
+                    className="h-12 w-auto object-contain"
+                  />
                 </SheetTitle>
               </SheetHeader>
-              <nav className="mt-6 flex flex-col gap-3">
-                {NAV_LINKS.map((item) => (
+
+              <div className="flex flex-1 flex-col gap-5 overflow-y-auto px-5 py-5">
+                <form
+                  onSubmit={(e) => {
+                    handleSearch(e);
+                    setMobileOpen(false);
+                  }}
+                  className="relative"
+                >
+                  <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    type="search"
+                    placeholder="Search products or brands..."
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    className="h-9 bg-card pl-9 text-sm"
+                    aria-label="Mobile search products"
+                  />
+                </form>
+
+                <nav className="flex flex-col gap-1">
                   <Link
-                    key={item.href}
-                    href={item.href}
+                    href="/shop"
                     onClick={() => setMobileOpen(false)}
-                    className="rounded-md px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
+                    className="rounded-lg px-3 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
                   >
-                    {item.label}
+                    Shop All Products
                   </Link>
-                ))}
-              </nav>
+                  <Link
+                    href="/contact"
+                    onClick={() => setMobileOpen(false)}
+                    className="rounded-lg px-3 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
+                  >
+                    Contact Us
+                  </Link>
+                  <Link
+                    href="/faq"
+                    onClick={() => setMobileOpen(false)}
+                    className="rounded-lg px-3 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
+                  >
+                    Help &amp; FAQs
+                  </Link>
+                </nav>
+
+                <div className="mt-auto space-y-1 border-t border-border pt-4">
+                  <Link
+                    href="/account"
+                    onClick={() => setMobileOpen(false)}
+                    className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-muted-foreground hover:bg-secondary hover:text-foreground"
+                  >
+                    <User className="h-4 w-4" />
+                    My Account
+                  </Link>
+                  <Link
+                    href="/account/wishlist"
+                    onClick={() => setMobileOpen(false)}
+                    className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-muted-foreground hover:bg-secondary hover:text-foreground"
+                  >
+                    <Heart className="h-4 w-4" />
+                    Wishlist
+                  </Link>
+                  <Link
+                    href="/cart"
+                    onClick={() => setMobileOpen(false)}
+                    className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-muted-foreground hover:bg-secondary hover:text-foreground"
+                  >
+                    <ShoppingBag className="h-4 w-4" />
+                    Cart {itemCount > 0 ? `(${itemCount})` : ""}
+                  </Link>
+                </div>
+              </div>
             </SheetContent>
           </Sheet>
 
-          <Link
-            href="/"
-            className="font-serif text-2xl font-semibold tracking-wider text-foreground sm:text-3xl"
-          >
-            VELOURA
+          <Link href="/" className="flex shrink-0 items-center">
+            <Image
+              src="/images/logo/logo.png"
+              alt="Volerio"
+              width={400}
+              height={130}
+              priority
+              style={{ height: "90px", width: "auto" }}
+              className="object-contain"
+            />
           </Link>
         </div>
 
-        <nav
-          aria-label="Main navigation"
-          className="hidden items-center gap-6 md:flex"
+        {/* Wide Search Bar */}
+        <form
+          onSubmit={handleSearch}
+          className="relative hidden max-w-xl flex-1 md:flex"
         >
-          {NAV_LINKS.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-            >
-              {item.label}
-            </Link>
-          ))}
-        </nav>
-
-        <div className="flex items-center gap-2">
-          <form
-            onSubmit={handleSearch}
-            className="relative hidden w-48 lg:block xl:w-64"
-          >
-            <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-            <Input
+          <div className="flex w-full items-center overflow-hidden rounded-lg border border-border bg-secondary/45 transition-colors focus-within:border-[var(--color-veloura-gold)] focus-within:bg-background">
+            <Search className="ml-3.5 h-4 w-4 shrink-0 text-muted-foreground" />
+            <input
               type="search"
-              placeholder="Search beauty..."
+              placeholder="Search products or brands..."
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              className="h-9 bg-card pl-8 text-sm"
-              aria-label="Search products"
+              className="h-10 w-full bg-transparent px-3 text-sm text-foreground outline-none placeholder:text-muted-foreground"
+              aria-label="Search products or brands"
             />
-          </form>
+            <button
+              type="submit"
+              className="h-10 shrink-0 border-l border-border bg-secondary/70 px-4 text-xs font-semibold text-foreground transition-colors hover:bg-secondary"
+            >
+              Search
+            </button>
+          </div>
+        </form>
+
+        {/* Right Utility: Customer Hotline + Account + Wishlist + Cart */}
+        <div className="flex items-center gap-2 sm:gap-4">
+          {hotline && (
+            <div className="hidden items-center gap-2 xl:flex">
+              <Phone className="h-4 w-4 text-[var(--color-veloura-rose)]" />
+              <div className="leading-tight">
+                <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+                  Customer Hotline
+                </p>
+                <p className="text-xs font-semibold text-foreground">
+                  {hotline}
+                </p>
+              </div>
+            </div>
+          )}
 
           <Link
             href="/account"
             aria-label="Account"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-md text-foreground transition-colors hover:bg-secondary"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full text-foreground transition-colors hover:bg-secondary"
           >
             <User className="h-5 w-5" />
           </Link>
           <Link
             href="/account/wishlist"
             aria-label="Wishlist"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-md text-foreground transition-colors hover:bg-secondary"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full text-foreground transition-colors hover:bg-secondary"
           >
             <Heart className="h-5 w-5" />
           </Link>
           <Link
             href="/cart"
             aria-label="Shopping Cart"
-            className="relative inline-flex h-9 w-9 items-center justify-center rounded-md text-foreground transition-colors hover:bg-secondary"
+            className="relative inline-flex h-9 w-9 items-center justify-center rounded-full text-foreground transition-colors hover:bg-secondary"
           >
             <ShoppingBag className="h-5 w-5" />
-            {itemCount > 0 && (
-              <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground">
-                {itemCount}
-              </span>
-            )}
+            <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--color-veloura-rose)] px-1 text-[10px] font-semibold text-white">
+              {itemCount}
+            </span>
           </Link>
         </div>
       </div>

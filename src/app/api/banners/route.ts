@@ -71,3 +71,42 @@ export async function POST(request: Request) {
     { status: 201 }
   );
 }
+
+export async function PATCH(request: Request) {
+  const { errorResponse } = await requireApiPermission("content:manage");
+  if (errorResponse) return errorResponse;
+
+  let body: { id?: string; isActive?: boolean };
+  try {
+    body = (await request.json()) as { id?: string; isActive?: boolean };
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+  }
+
+  if (!body.id || !ObjectId.isValid(body.id) || typeof body.isActive !== "boolean") {
+    return NextResponse.json({ error: "Invalid request" }, { status: 400 });
+  }
+
+  const bannersCol = await dbCollections.banners();
+  await bannersCol.updateOne(
+    { _id: new ObjectId(body.id) },
+    { $set: { isActive: body.isActive, updatedAt: new Date() } }
+  );
+
+  return NextResponse.json({ message: "Banner updated" });
+}
+
+export async function DELETE(request: Request) {
+  const { errorResponse } = await requireApiPermission("content:manage");
+  if (errorResponse) return errorResponse;
+
+  const { searchParams } = new URL(request.url);
+  const id = searchParams.get("id");
+  if (!id || !ObjectId.isValid(id)) {
+    return NextResponse.json({ error: "Invalid banner ID" }, { status: 400 });
+  }
+
+  const bannersCol = await dbCollections.banners();
+  await bannersCol.deleteOne({ _id: new ObjectId(id) });
+  return NextResponse.json({ message: "Banner deleted" });
+}

@@ -18,8 +18,11 @@ test("RBAC enforces strict role boundaries", () => {
   assert.equal(isAdminPanelRole("CUSTOMER"), false);
 
   assert.equal(hasPermission("SUPER_ADMIN", "admin_users:manage"), true);
-  assert.equal(hasPermission("ADMIN", "admin_users:manage"), false);
+  assert.equal(hasPermission("SUPER_ADMIN", "settings:manage"), true);
+  assert.equal(hasPermission("ADMIN", "admin_users:manage"), true);
+  assert.equal(hasPermission("ADMIN", "settings:manage"), false);
   assert.equal(hasPermission("ADMIN", "products:write"), true);
+  assert.equal(hasPermission("STAFF", "admin_users:manage"), false);
   assert.equal(hasPermission("STAFF", "products:delete"), false);
   assert.equal(hasPermission("STAFF", "inventory:write"), true);
   assert.equal(hasPermission("CUSTOMER", "products:write"), false);

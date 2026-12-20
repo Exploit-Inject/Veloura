@@ -23,13 +23,14 @@ export async function GET(request: Request) {
     dbCollections.orders(),
   ]);
 
-  const filter = q
+  const escapedQ = q ? q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") : "";
+  const filter = escapedQ
     ? {
         role: "CUSTOMER" as const,
         $or: [
-          { name: { $regex: q, $options: "i" } },
-          { email: { $regex: q, $options: "i" } },
-          { phone: { $regex: q, $options: "i" } },
+          { name: { $regex: escapedQ, $options: "i" } },
+          { email: { $regex: escapedQ, $options: "i" } },
+          { phone: { $regex: escapedQ, $options: "i" } },
         ],
       }
     : { role: "CUSTOMER" as const };

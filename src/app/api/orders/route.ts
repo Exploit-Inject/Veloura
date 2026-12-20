@@ -23,11 +23,12 @@ export async function GET(request: Request) {
     const paymentStatus = searchParams.get("paymentStatus");
 
     if (q) {
+      const escapedQ = q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       filter.$or = [
-        { orderNumber: { $regex: q, $options: "i" } },
-        { customerEmail: { $regex: q, $options: "i" } },
-        { customerPhone: { $regex: q, $options: "i" } },
-        { "shippingAddress.fullName": { $regex: q, $options: "i" } },
+        { orderNumber: { $regex: escapedQ, $options: "i" } },
+        { customerEmail: { $regex: escapedQ, $options: "i" } },
+        { customerPhone: { $regex: escapedQ, $options: "i" } },
+        { "shippingAddress.fullName": { $regex: escapedQ, $options: "i" } },
       ];
     }
     if (

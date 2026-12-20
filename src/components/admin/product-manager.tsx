@@ -49,7 +49,7 @@ interface AdminProductRow {
   batchInformation?: string | null;
   images: Array<{ url: string; alt: string; order: number }>;
   isFeatured: boolean;
-  isBestSeller: boolean;
+  isFlashSale?: boolean;
   isPublished: boolean;
   isArchived: boolean;
 }
@@ -87,7 +87,7 @@ export function ProductManager() {
   const [usageInstructions, setUsageInstructions] = useState("");
   const [imageUrlsText, setImageUrlsText] = useState("");
   const [isFeatured, setIsFeatured] = useState(false);
-  const [isBestSeller, setIsBestSeller] = useState(false);
+  const [isFlashSale, setIsFlashSale] = useState(false);
   const [isPublished, setIsPublished] = useState(false);
   const [saving, setSaving] = useState(false);
 
@@ -168,7 +168,7 @@ export function ProductManager() {
     setUsageInstructions("");
     setImageUrlsText("");
     setIsFeatured(false);
-    setIsBestSeller(false);
+    setIsFlashSale(false);
     setIsPublished(false);
   }
 
@@ -190,7 +190,7 @@ export function ProductManager() {
     setUsageInstructions(p.usageInstructions);
     setImageUrlsText(p.images.map((i) => i.url).join("\n"));
     setIsFeatured(p.isFeatured);
-    setIsBestSeller(p.isBestSeller);
+    setIsFlashSale(Boolean(p.isFlashSale));
     setIsPublished(p.isPublished);
     setDialogOpen(true);
   }
@@ -232,7 +232,7 @@ export function ProductManager() {
           order: idx,
         })),
         isFeatured,
-        isBestSeller,
+        isFlashSale,
         isPublished,
       };
 
@@ -335,20 +335,20 @@ export function ProductManager() {
 
         <div className="flex flex-wrap items-center gap-2">
           <Button
-            type="button"
             variant="outline"
             size="sm"
-            onClick={() => window.location.assign("/api/products/csv?template=1")}
+            nativeButton={false}
+            render={<a href="/api/products/csv?template=1" download />}
             className="gap-1.5"
           >
             <Download className="h-3.5 w-3.5" />
             CSV Template
           </Button>
           <Button
-            type="button"
             variant="outline"
             size="sm"
-            onClick={() => window.location.assign("/api/products/csv")}
+            nativeButton={false}
+            render={<a href="/api/products/csv" download />}
             className="gap-1.5"
           >
             <Download className="h-3.5 w-3.5" />
@@ -551,15 +551,15 @@ export function ProductManager() {
                       checked={isFeatured}
                       onChange={(e) => setIsFeatured(e.target.checked)}
                     />
-                    Featured
+                    Featured (Hot Sale)
                   </label>
                   <label className="flex items-center gap-2">
                     <input
                       type="checkbox"
-                      checked={isBestSeller}
-                      onChange={(e) => setIsBestSeller(e.target.checked)}
+                      checked={isFlashSale}
+                      onChange={(e) => setIsFlashSale(e.target.checked)}
                     />
-                    Best Seller
+                    Flash Sale
                   </label>
                 </div>
 
@@ -628,18 +628,46 @@ export function ProductManager() {
                       </td>
                       <td className="px-4 py-3">{p.stockQuantity}</td>
                       <td className="px-4 py-3">
-                        <Badge
-                          variant={p.isPublished ? "default" : "secondary"}
-                        >
-                          {p.isArchived
-                            ? "Archived"
-                            : p.isPublished
-                              ? "Published"
-                              : "Draft"}
-                        </Badge>
+                        <div className="flex flex-wrap gap-1">
+                          <Badge
+                            variant={p.isPublished ? "default" : "secondary"}
+                          >
+                            {p.isArchived
+                              ? "Archived"
+                              : p.isPublished
+                                ? "Published"
+                                : "Draft"}
+                          </Badge>
+                          {p.isFlashSale && (
+                            <Badge variant="outline">Flash Sale</Badge>
+                          )}
+                        </div>
                       </td>
                       <td className="px-4 py-3 text-right">
                         <div className="inline-flex items-center gap-2">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={async () => {
+                              const res = await fetch(`/api/products/${p.id}`, {
+                                method: "PATCH",
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify({
+                                  isFlashSale: !p.isFlashSale,
+                                }),
+                              });
+                              if (res.ok) {
+                                toast.success(
+                                  p.isFlashSale
+                                    ? "Removed from Flash Sale."
+                                    : "Added to Flash Sale."
+                                );
+                                await loadData();
+                              }
+                            }}
+                          >
+                            {p.isFlashSale ? "End Flash" : "Flash Sale"}
+                          </Button>
                           <Button
                             size="sm"
                             variant="outline"

@@ -8,11 +8,16 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 export default function AdminSettingsPage() {
+  const [companyName, setCompanyName] = useState("Volerio");
   const [insideDhaka, setInsideDhaka] = useState("70");
   const [outsideDhaka, setOutsideDhaka] = useState("130");
   const [freeThreshold, setFreeThreshold] = useState("");
   const [whatsappNumber, setWhatsappNumber] = useState("");
   const [supportEmail, setSupportEmail] = useState("");
+  const [instagramUrl, setInstagramUrl] = useState("");
+  const [facebookUrl, setFacebookUrl] = useState("");
+  const [tiktokUrl, setTiktokUrl] = useState("");
+  const [youtubeUrl, setYoutubeUrl] = useState("");
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -21,16 +26,22 @@ export default function AdminSettingsPage() {
       .then((r) =>
         r.ok
           ? (r.json() as Promise<{
+              companyName?: string;
               insideDhakaCharge: number;
               outsideDhakaCharge: number;
               freeShippingThreshold: number | null;
               whatsappNumber: string;
               supportEmail: string;
+              instagramUrl: string;
+              facebookUrl: string;
+              tiktokUrl: string;
+              youtubeUrl: string;
             }>)
           : null
       )
       .then((d) => {
         if (!active || !d) return;
+        setCompanyName(d.companyName?.trim() || "Volerio");
         setInsideDhaka(String(d.insideDhakaCharge));
         setOutsideDhaka(String(d.outsideDhakaCharge));
         setFreeThreshold(
@@ -38,6 +49,10 @@ export default function AdminSettingsPage() {
         );
         setWhatsappNumber(d.whatsappNumber ?? "");
         setSupportEmail(d.supportEmail ?? "");
+        setInstagramUrl(d.instagramUrl ?? "");
+        setFacebookUrl(d.facebookUrl ?? "");
+        setTiktokUrl(d.tiktokUrl ?? "");
+        setYoutubeUrl(d.youtubeUrl ?? "");
       })
       .catch(() => {});
     return () => {
@@ -53,15 +68,20 @@ export default function AdminSettingsPage() {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          companyName: companyName.trim() || "Volerio",
           insideDhakaCharge: Number(insideDhaka),
           outsideDhakaCharge: Number(outsideDhaka),
           freeShippingThreshold: freeThreshold ? Number(freeThreshold) : null,
           whatsappNumber,
           supportEmail,
+          instagramUrl,
+          facebookUrl,
+          tiktokUrl,
+          youtubeUrl,
         }),
       });
       if (!res.ok) {
-        toast.error("Failed to save settings.");
+        toast.error("Failed to save settings. Check that URLs are valid.");
         return;
       }
       toast.success("Settings saved.");
@@ -84,10 +104,21 @@ export default function AdminSettingsPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Shipping &amp; Support Configuration</CardTitle>
+          <CardTitle>Company, Shipping, Support &amp; Social Media Links</CardTitle>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSave} className="space-y-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="company-name">Company Name</Label>
+              <Input
+                id="company-name"
+                value={companyName}
+                onChange={(e) => setCompanyName(e.target.value)}
+                placeholder="Volerio"
+                required
+              />
+            </div>
+
             <div className="grid gap-4 sm:grid-cols-3">
               <div className="space-y-1.5">
                 <Label>Inside Dhaka (BDT)</Label>
@@ -136,7 +167,46 @@ export default function AdminSettingsPage() {
                   type="email"
                   value={supportEmail}
                   onChange={(e) => setSupportEmail(e.target.value)}
-                  placeholder="support@veloura.com"
+                  placeholder="support@volerio.com"
+                />
+              </div>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label>Instagram URL</Label>
+                <Input
+                  type="url"
+                  value={instagramUrl}
+                  onChange={(e) => setInstagramUrl(e.target.value)}
+                  placeholder="https://instagram.com/volerio"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label>Facebook URL</Label>
+                <Input
+                  type="url"
+                  value={facebookUrl}
+                  onChange={(e) => setFacebookUrl(e.target.value)}
+                  placeholder="https://facebook.com/volerio"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label>TikTok URL</Label>
+                <Input
+                  type="url"
+                  value={tiktokUrl}
+                  onChange={(e) => setTiktokUrl(e.target.value)}
+                  placeholder="https://tiktok.com/@volerio"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label>YouTube URL</Label>
+                <Input
+                  type="url"
+                  value={youtubeUrl}
+                  onChange={(e) => setYoutubeUrl(e.target.value)}
+                  placeholder="https://youtube.com/@volerio"
                 />
               </div>
             </div>

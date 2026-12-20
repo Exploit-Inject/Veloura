@@ -135,3 +135,39 @@
     @apply font-sans;
   }
 }
+
+@keyframes veloura-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.veloura-reveal {
+  animation: veloura-fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes veloura-gradient-shift {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.veloura-animated-bg {
+  background: linear-gradient(
+    120deg,
+    #1c1917 0%,
+    #4a2831 35%,
+    #7b4c56 65%,
+    #1c1917 100%
+  );
+  background-size: 250% 250%;
+  animation: veloura-gradient-shift 9s ease infinite;
+}

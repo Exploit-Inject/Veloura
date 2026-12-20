@@ -39,10 +39,11 @@ export async function GET(request: Request) {
     filter.brandId = new ObjectId(brandId);
   }
   if (q) {
+    const escapedQ = q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     filter.$or = [
-      { name: { $regex: q, $options: "i" } },
-      { sku: { $regex: q, $options: "i" } },
-      { slug: { $regex: q, $options: "i" } },
+      { name: { $regex: escapedQ, $options: "i" } },
+      { sku: { $regex: escapedQ, $options: "i" } },
+      { slug: { $regex: escapedQ, $options: "i" } },
     ];
   }
 
@@ -165,7 +166,7 @@ export async function POST(request: Request) {
     batchInformation: parsed.data.batchInformation ?? null,
     expiryDate: parsed.data.expiryDate ?? null,
     isFeatured: parsed.data.isFeatured,
-    isBestSeller: parsed.data.isBestSeller,
+    isFlashSale: parsed.data.isFlashSale,
     isPublished: parsed.data.isPublished,
     isArchived: false,
     createdAt: now,

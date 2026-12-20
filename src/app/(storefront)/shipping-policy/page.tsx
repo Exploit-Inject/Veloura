@@ -13,7 +13,7 @@ export default function ShippingPolicyPage() {
       subtitle="Nationwide delivery across Inside Dhaka and Outside Dhaka zones."
     >
       <p>
-        Veloura delivers orders across Dhaka and all districts of Bangladesh
+        Volerio delivers orders across Dhaka and all districts of Bangladesh
         using trusted courier partners.
       </p>
       <p>

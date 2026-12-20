@@ -108,7 +108,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
               />
             ) : (
               <div className="flex h-full items-center justify-center text-sm uppercase tracking-widest text-muted-foreground">
-                Veloura
+                Volerio
               </div>
             )}
           </div>
@@ -139,7 +139,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                 {product.brandName}
               </p>
             )}
-            <h1 className="font-serif text-3xl font-medium tracking-tight sm:text-4xl">
+            <h1 className="font-sans text-2xl font-semibold tracking-tight sm:text-3xl">
               {product.name}
             </h1>
             <p className="text-sm text-muted-foreground">
@@ -282,6 +282,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
             {relatedProducts.map((rp) => (
               <ProductCard
                 key={rp.id}
+                id={rp.id}
                 slug={rp.slug}
                 name={rp.name}
                 brandName={rp.brandName}
@@ -290,7 +291,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                 regularPrice={rp.regularPrice}
                 salePrice={rp.salePrice}
                 stockQuantity={rp.stockQuantity}
-                isBestSeller={rp.isBestSeller}
+                isHot={rp.isFeatured}
               />
             ))}
           </div>
