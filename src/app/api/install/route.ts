@@ -5,7 +5,7 @@ import crypto from "node:crypto";
 import { MongoClient } from "mongodb";
 import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
-import { activateLicense } from "@/lib/license";
+import { activateLicense, getRequestDomain } from "@/lib/license";
 
 const LOCK_PATH = path.join(process.cwd(), "installed.lock");
 
@@ -127,7 +127,7 @@ export async function POST(req: NextRequest) {
     const adminName = String(body.admin_name || "Super Admin").trim();
     const adminEmail = String(body.admin_email || "").trim().toLowerCase();
     const adminPassword = String(body.admin_password || "");
-    const domain = req.headers.get("host") || "localhost";
+    const domain = getRequestDomain(req.headers);
 
     if (!mongodbUri || !licenseKey || !adminEmail || adminPassword.length < 8) {
       return NextResponse.json(

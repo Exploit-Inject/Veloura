@@ -6,7 +6,7 @@ import path from "node:path";
 import { Cormorant_Garamond, Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
 import { getPublicStoreSettings } from "@/lib/services/store-settings";
-import { checkLicense } from "@/lib/license";
+import { checkLicense, getRequestDomain } from "@/lib/license";
 import LicenseGate from "@/components/LicenseGate";
 import "./globals.css";
 
@@ -57,19 +57,8 @@ export default async function RootLayout({
       try {
         const { getDatabase } = await import("@/lib/mongodb");
         const db = await getDatabase();
-        const flag = await db
-          .collection("site_settings")
-          .findOne({ key: "installed" });
-        if (flag?.installedAt) {
-          lockExists = true;
-        } else {
-          const existingAdmin = await db
-            .collection("users")
-            .findOne({ role: "SUPER_ADMIN" }, { projection: { _id: 1 } });
-          if (existingAdmin) {
-            lockExists = true;
-          }
-        }
+        const flag = await db.collection("site_settings").findOne({ key: "installed" });
+        if (flag?.installedAt) lockExists = true;
       } catch {
         // ignore
       }
@@ -81,7 +70,7 @@ export default async function RootLayout({
 
     if (pathname !== "/install") {
       try {
-        const domain = hdrs.get("host") || "localhost";
+        const domain = getRequestDomain(hdrs);
         const res = await checkLicense(domain);
         licenseValid = res.valid;
         licenseError = res.error || "";

@@ -22,6 +22,11 @@ declare global {
   var _volerioIfTestCookie: string | undefined;
 }
 
+export function getRequestDomain(hdrs: Headers): string {
+  const raw = hdrs.get("x-forwarded-host") || hdrs.get("host") || "localhost";
+  return raw.split(",")[0].trim().toLowerCase();
+}
+
 export interface LicenseCheckResult {
   valid: boolean;
   error?: string;

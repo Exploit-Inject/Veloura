@@ -72,19 +72,12 @@ export function getAuth(): AuthInstance {
   return cachedAuth;
 }
 
-export const auth: AuthInstance = new Proxy(
-  (() => {}) as unknown as AuthInstance,
-  {
-    get(_target, prop, receiver) {
-      const instance = getAuth();
-      const value = Reflect.get(instance as object, prop, receiver);
-      return typeof value === "function" ? value.bind(instance) : value;
-    },
-    apply(_target, thisArg, argArray) {
-      const instance = getAuth() as unknown as (...args: unknown[]) => unknown;
-      return Reflect.apply(instance, thisArg, argArray);
-    },
-  }
-);
+export const auth: AuthInstance = new Proxy({} as AuthInstance, {
+  get(_target, prop, receiver) {
+    const instance = getAuth();
+    const value = Reflect.get(instance as object, prop, receiver);
+    return typeof value === "function" ? value.bind(instance) : value;
+  },
+});
 
 export type Session = AuthInstance["$Infer"]["Session"];
