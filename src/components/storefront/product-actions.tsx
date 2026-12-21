@@ -1,14 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Heart, Minus, Plus, ShoppingBag } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/components/storefront/cart-provider";
+import { authClient, useSession } from "@/lib/auth-client";
 
 interface ProductActionsProps {
   productId: string;
+  productSlug?: string;
   productName: string;
   unitPrice: number;
   stockQuantity: number;
@@ -16,22 +18,44 @@ interface ProductActionsProps {
 
 export function ProductActions({
   productId,
+  productSlug,
   productName,
   unitPrice,
   stockQuantity,
 }: ProductActionsProps) {
   const router = useRouter();
+  const pathname = usePathname();
   const { addItem } = useCart();
+  const { data: session, isPending } = useSession();
   const [qty, setQty] = useState(1);
   const outOfStock = stockQuantity <= 0;
   const maxQty = Math.max(1, stockQuantity);
 
-  function handleAddToCart() {
+  const productPath = productSlug ? `/products/${productSlug}` : pathname || "/";
+
+  async function ensureSignedIn(message: string): Promise<boolean> {
+    if (session?.user) return true;
+    if (isPending) {
+      const res = await authClient.getSession().catch(() => null);
+      if (res?.data?.user) return true;
+    }
+    toast.info(message);
+    router.push(`/login?redirect=${encodeURIComponent(productPath)}`);
+    return false;
+  }
+
+  async function handleAddToCart() {
+    if (!(await ensureSignedIn("Please sign in to add items to your cart."))) {
+      return;
+    }
     addItem(productId, qty, unitPrice);
     toast.success(`Added ${qty} × ${productName} to cart.`);
   }
 
-  function handleBuyNow() {
+  async function handleBuyNow() {
+    if (!(await ensureSignedIn("Please sign in to continue with your purchase."))) {
+      return;
+    }
     addItem(productId, qty, unitPrice);
     router.push("/checkout");
   }
@@ -44,7 +68,7 @@ export function ProductActions({
     });
     if (res.status === 401) {
       toast.info("Please sign in to save items to your wishlist.");
-      router.push("/login");
+      router.push(`/login?redirect=${encodeURIComponent(productPath)}`);
       return;
     }
     const data = (await res.json()) as { saved?: boolean; message?: string };
