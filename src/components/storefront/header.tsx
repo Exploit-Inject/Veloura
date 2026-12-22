@@ -90,13 +90,15 @@ export function StorefrontHeader() {
             <SheetContent side="left" className="flex w-80 flex-col bg-background p-0">
               <SheetHeader className="border-b border-border px-5 py-4 text-left">
                 <SheetTitle className="flex items-center">
-                  <Image
-                    src="/images/logo/logo.png"
-                    alt="Volerio"
-                    width={180}
-                    height={58}
-                    className="h-12 w-auto object-contain"
-                  />
+                  <Link href="/" className="inline-flex items-center">
+                    <Image
+                      src="/images/logo/logo.png"
+                      alt="Volerio"
+                      width={180}
+                      height={58}
+                      className="h-12 w-auto object-contain"
+                    />
+                  </Link>
                 </SheetTitle>
               </SheetHeader>
 
