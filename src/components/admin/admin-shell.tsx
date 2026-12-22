@@ -43,6 +43,8 @@ const ADMIN_NAV: Array<{
 }> = [
   { label: "Dashboard", href: "/admin/dashboard", icon: LayoutDashboard },
   { label: "Products", href: "/admin/products", icon: Package, permission: "products:read" },
+  { label: "Categories", href: "/admin/categories", icon: FolderTree, permission: "categories:manage" },
+  { label: "Brands", href: "/admin/brands", icon: Tags, permission: "brands:manage" },
   { label: "Orders", href: "/admin/orders", icon: ShoppingCart, permission: "orders:read" },
   { label: "Inventory", href: "/admin/inventory", icon: Boxes, permission: "inventory:read" },
   { label: "Suppliers", href: "/admin/suppliers", icon: Truck, permission: "inventory:read" },
@@ -55,8 +57,6 @@ const ADMIN_NAV: Array<{
   { label: "Reports", href: "/admin/reports", icon: BarChart3, permission: "reports:read" },
   { label: "Team & Roles", href: "/admin/users", icon: ShieldCheck, permission: "admin_users:manage" },
   { label: "Settings", href: "/admin/settings", icon: Settings, permission: "settings:manage" },
-  { label: "Categories", href: "/admin/categories", icon: FolderTree, permission: "categories:manage" },
-  { label: "Brands", href: "/admin/brands", icon: Tags, permission: "brands:manage" },
 ];
 
 export function AdminShell({

@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { authClient } from "@/lib/auth-client";
 
 export default function AdminSettingsPage() {
   const [companyName, setCompanyName] = useState("Volerio");
@@ -19,6 +20,10 @@ export default function AdminSettingsPage() {
   const [tiktokUrl, setTiktokUrl] = useState("");
   const [youtubeUrl, setYoutubeUrl] = useState("");
   const [saving, setSaving] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [changingPassword, setChangingPassword] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -213,6 +218,81 @@ export default function AdminSettingsPage() {
 
             <Button type="submit" disabled={saving}>
               {saving ? "Saving..." : "Save Settings"}
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Change Admin Password</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (newPassword.length < 8) {
+                toast.error("New password must be at least 8 characters.");
+                return;
+              }
+              if (newPassword !== confirmPassword) {
+                toast.error("New passwords do not match.");
+                return;
+              }
+              setChangingPassword(true);
+              try {
+                const { error } = await authClient.changePassword({
+                  currentPassword,
+                  newPassword,
+                  revokeOtherSessions: true,
+                });
+                if (error) {
+                  toast.error(error.message ?? "Failed to change password.");
+                  return;
+                }
+                toast.success("Password updated successfully.");
+                setCurrentPassword("");
+                setNewPassword("");
+                setConfirmPassword("");
+              } finally {
+                setChangingPassword(false);
+              }
+            }}
+            className="space-y-4"
+          >
+            <div className="grid gap-4 sm:grid-cols-3">
+              <div className="space-y-1.5">
+                <Label>Current Password</Label>
+                <Input
+                  type="password"
+                  value={currentPassword}
+                  onChange={(e) => setCurrentPassword(e.target.value)}
+                  required
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label>New Password</Label>
+                <Input
+                  type="password"
+                  minLength={8}
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  required
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label>Confirm New Password</Label>
+                <Input
+                  type="password"
+                  minLength={8}
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  required
+                />
+              </div>
+            </div>
+            <Button type="submit" disabled={changingPassword}>
+              {changingPassword ? "Updating..." : "Update Password"}
             </Button>
           </form>
         </CardContent>
