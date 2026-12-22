@@ -39,6 +39,12 @@ export async function generateMetadata({
         ? [{ url: data.product.images[0].url, alt: data.product.name }]
         : undefined,
     },
+    twitter: {
+      card: "summary_large_image",
+      title: data.product.name,
+      description: data.product.shortDescription,
+      images: data.product.images[0]?.url ? [data.product.images[0].url] : undefined,
+    },
   };
 }
 
@@ -64,10 +70,23 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
     "@type": "Product",
     name: product.name,
     description: product.shortDescription,
+    image: product.images.map((img) => img.url),
     sku: product.sku,
     brand: product.brandName
       ? { "@type": "Brand", name: product.brandName }
       : undefined,
+    aggregateRating:
+      reviews.length > 0
+        ? {
+            "@type": "AggregateRating",
+            ratingValue: Number(
+              (
+                reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length
+              ).toFixed(1)
+            ),
+            reviewCount: reviews.length,
+          }
+        : undefined,
     offers: {
       "@type": "Offer",
       priceCurrency: product.currency,

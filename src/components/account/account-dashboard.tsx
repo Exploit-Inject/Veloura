@@ -23,6 +23,7 @@ import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { ChangePasswordForm } from "@/components/shared/change-password-form";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ProfileForm } from "@/components/auth/profile-form";
@@ -652,27 +653,38 @@ export function AccountDashboard({
           )}
 
           {activeTab === "profile" && (
-            <Card className="rounded-2xl">
-              <CardHeader>
-                <CardTitle>My Profile</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <ProfileForm
-                  initialName={profileUser.name}
-                  initialPhone={profileUser.phone}
-                  email={profileUser.email}
-                  onProfileUpdated={(updated) => {
-                    setProfileUser((prev) => ({
-                      ...prev,
-                      name: updated.name,
-                      phone: updated.phone,
-                    }));
-                    setFullName(updated.name);
-                    setPhone(updated.phone);
-                  }}
-                />
-              </CardContent>
-            </Card>
+            <div className="space-y-6">
+              <Card className="rounded-2xl">
+                <CardHeader>
+                  <CardTitle>My Profile</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <ProfileForm
+                    initialName={profileUser.name}
+                    initialPhone={profileUser.phone}
+                    email={profileUser.email}
+                    onProfileUpdated={(updated) => {
+                      setProfileUser((prev) => ({
+                        ...prev,
+                        name: updated.name,
+                        phone: updated.phone,
+                      }));
+                      setFullName(updated.name);
+                      setPhone(updated.phone);
+                    }}
+                  />
+                </CardContent>
+              </Card>
+
+              <Card className="rounded-2xl">
+                <CardHeader>
+                  <CardTitle>Change Password</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <ChangePasswordForm />
+                </CardContent>
+              </Card>
+            </div>
           )}
 
           {activeTab === "notifications" && (
