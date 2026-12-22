@@ -16,6 +16,13 @@ export const productImageSchema = z.object({
   order: z.number().int().min(0),
 });
 
+const productSizeVariantSchema = z.object({
+  size: z.string().trim().min(1).max(60),
+  regularPrice: z.number().positive("Variant regular price must be positive"),
+  salePrice: z.number().positive().nullable().optional(),
+  imageUrl: z.string().trim().max(1000).nullable().optional(),
+});
+
 export const productInputSchema = z
   .object({
     name: z.string().trim().min(2).max(200),
@@ -41,6 +48,7 @@ export const productInputSchema = z
     usageInstructions: z.string().trim().max(3000).default(""),
     skinTypes: z.array(z.string().trim().min(1)).default([]),
     productSize: z.string().trim().min(1).max(100),
+    sizeVariants: z.array(productSizeVariantSchema).optional(),
     countryOfOrigin: z.string().trim().min(2).max(100).default("USA"),
     batchInformation: z.string().trim().max(200).nullable().optional(),
     expiryDate: z.coerce.date().nullable().optional(),

@@ -29,6 +29,7 @@ export interface StorefrontProduct {
   usageInstructions: string;
   skinTypes: string[];
   productSize: string;
+  sizeVariants?: ProductDocument["sizeVariants"];
   countryOfOrigin: string;
   isFeatured: boolean;
 }
@@ -116,6 +117,7 @@ function serializeProduct(
     usageInstructions: p.usageInstructions ?? "",
     skinTypes: toStringArray(p.skinTypes as unknown),
     productSize: p.productSize ?? "",
+    sizeVariants: Array.isArray(p.sizeVariants) ? p.sizeVariants : [],
     countryOfOrigin: p.countryOfOrigin ?? "",
     isFeatured: Boolean(p.isFeatured),
   };

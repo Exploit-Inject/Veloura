@@ -140,6 +140,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
             productName={product.name}
             unitPrice={effectivePrice}
             stockQuantity={product.stockQuantity}
+            sizeVariants={product.sizeVariants}
           />
 
           <Separator />

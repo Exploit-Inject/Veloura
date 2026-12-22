@@ -8,12 +8,20 @@ import { Button } from "@/components/ui/button";
 import { useCart } from "@/components/storefront/cart-provider";
 import { authClient, useSession } from "@/lib/auth-client";
 
+interface SizeVariant {
+  size: string;
+  regularPrice: number;
+  salePrice?: number | null;
+  imageUrl?: string | null;
+}
+
 interface ProductActionsProps {
   productId: string;
   productSlug?: string;
   productName: string;
   unitPrice: number;
   stockQuantity: number;
+  sizeVariants?: SizeVariant[];
 }
 
 export function ProductActions({
@@ -22,14 +30,24 @@ export function ProductActions({
   productName,
   unitPrice,
   stockQuantity,
+  sizeVariants = [],
 }: ProductActionsProps) {
   const router = useRouter();
   const pathname = usePathname();
   const { addItem } = useCart();
   const { data: session, isPending } = useSession();
   const [qty, setQty] = useState(1);
+  const [selectedSizeIndex, setSelectedSizeIndex] = useState(0);
   const outOfStock = stockQuantity <= 0;
   const maxQty = Math.max(1, stockQuantity);
+
+  const activeVariant = sizeVariants[selectedSizeIndex];
+  const activeUnitPrice = activeVariant
+    ? activeVariant.salePrice ?? activeVariant.regularPrice
+    : unitPrice;
+  const displayName = activeVariant
+    ? `${productName} (${activeVariant.size})`
+    : productName;
 
   const productPath = productSlug ? `/products/${productSlug}` : pathname || "/";
 
@@ -48,15 +66,15 @@ export function ProductActions({
     if (!(await ensureSignedIn("Please sign in to add items to your cart."))) {
       return;
     }
-    addItem(productId, qty, unitPrice);
-    toast.success(`Added ${qty} × ${productName} to cart.`);
+    addItem(productId, qty, activeUnitPrice);
+    toast.success(`Added ${qty} × ${displayName} to cart.`);
   }
 
   async function handleBuyNow() {
     if (!(await ensureSignedIn("Please sign in to continue with your purchase."))) {
       return;
     }
-    addItem(productId, qty, unitPrice);
+    addItem(productId, qty, activeUnitPrice);
     router.push("/checkout");
   }
 
@@ -81,6 +99,47 @@ export function ProductActions({
 
   return (
     <div className="space-y-4">
+      {sizeVariants.length > 0 && (
+        <div className="space-y-2">
+          <div className="flex items-center justify-between text-sm">
+            <span className="font-medium text-foreground">Select Size</span>
+            {activeVariant && (
+              <span className="font-semibold text-primary">
+                ৳{activeUnitPrice.toLocaleString("en-BD")}
+              </span>
+            )}
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {sizeVariants.map((variant, idx) => {
+              const price = variant.salePrice ?? variant.regularPrice;
+              const isSelected = idx === selectedSizeIndex;
+              return (
+                <button
+                  key={`${variant.size}-${idx}`}
+                  type="button"
+                  onClick={() => {
+                    setSelectedSizeIndex(idx);
+                    if (typeof window !== "undefined") {
+                      window.dispatchEvent(
+                        new CustomEvent("veloura:variant-image", {
+                          detail: variant.imageUrl || null,
+                        })
+                      );
+                    }
+                  }}
+                  className={`rounded-md border px-3 py-1.5 text-xs font-medium transition ${
+                    isSelected
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-border bg-card text-foreground hover:border-primary/50"
+                  }`}
+                >
+                  {variant.size} · ৳{price.toLocaleString("en-BD")}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
       <div className="flex items-center gap-3">
         <span className="text-sm font-medium text-foreground">Quantity</span>
         <div className="inline-flex items-center rounded-md border border-border bg-card">
