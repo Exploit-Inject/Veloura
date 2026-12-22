@@ -44,6 +44,7 @@ interface AdminProductRow {
     regularPrice: number;
     salePrice?: number | null;
     imageUrl?: string | null;
+    imageUrls?: string[];
   }>;
   countryOfOrigin: string;
   shortDescription: string;
@@ -87,7 +88,7 @@ export function ProductManager() {
   const [stockQuantity, setStockQuantity] = useState("0");
   const [productSize, setProductSize] = useState("");
   const [sizeVariants, setSizeVariants] = useState<
-    Array<{ size: string; regularPrice: string; salePrice: string; imageUrl: string }>
+    Array<{ size: string; regularPrice: string; salePrice: string; imageUrlsText: string }>
   >([]);
   const [countryOfOrigin, setCountryOfOrigin] = useState("USA");
   const [shortDescription, setShortDescription] = useState("");
@@ -238,7 +239,7 @@ export function ProductManager() {
         size: v.size,
         regularPrice: String(v.regularPrice),
         salePrice: v.salePrice ? String(v.salePrice) : "",
-        imageUrl: v.imageUrl ?? "",
+        imageUrlsText: (v.imageUrls?.length ? v.imageUrls : v.imageUrl ? [v.imageUrl] : []).join("\n"),
       }))
     );
     setCountryOfOrigin(p.countryOfOrigin);
@@ -281,12 +282,19 @@ export function ProductManager() {
         productSize,
         sizeVariants: sizeVariants
           .filter((v) => v.size.trim() && Number(v.regularPrice) > 0)
-          .map((v) => ({
-            size: v.size.trim(),
-            regularPrice: Number(v.regularPrice),
-            salePrice: v.salePrice ? Number(v.salePrice) : null,
-            imageUrl: v.imageUrl.trim() || null,
-          })),
+          .map((v) => {
+            const urls = v.imageUrlsText
+              .split("\n")
+              .map((u) => u.trim())
+              .filter(Boolean);
+            return {
+              size: v.size.trim(),
+              regularPrice: Number(v.regularPrice),
+              salePrice: v.salePrice ? Number(v.salePrice) : null,
+              imageUrl: urls[0] ?? null,
+              imageUrls: urls,
+            };
+          }),
         countryOfOrigin,
         shortDescription,
         description,
@@ -618,7 +626,7 @@ export function ProductManager() {
                       onClick={() =>
                         setSizeVariants((prev) => [
                           ...prev,
-                          { size: "", regularPrice: "", salePrice: "", imageUrl: "" },
+                          { size: "", regularPrice: "", salePrice: "", imageUrlsText: "" },
                         ])
                       }
                     >
@@ -628,74 +636,127 @@ export function ProductManager() {
                   {sizeVariants.map((variant, idx) => (
                     <div
                       key={idx}
-                      className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_1fr_1fr_1.4fr_auto]"
+                      className="space-y-2 rounded-md border border-border/60 bg-background/60 p-2.5"
                     >
-                      <Input
-                        placeholder="Size (e.g. 100ml)"
-                        value={variant.size}
-                        onChange={(e) =>
-                          setSizeVariants((prev) =>
-                            prev.map((item, i) =>
-                              i === idx ? { ...item, size: e.target.value } : item
+                      <div className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_1fr_1fr_auto]">
+                        <Input
+                          placeholder="Size (e.g. 100ml)"
+                          value={variant.size}
+                          onChange={(e) =>
+                            setSizeVariants((prev) =>
+                              prev.map((item, i) =>
+                                i === idx ? { ...item, size: e.target.value } : item
+                              )
                             )
-                          )
-                        }
-                      />
-                      <Input
-                        type="number"
-                        min={1}
-                        placeholder="Regular Price (BDT)"
-                        value={variant.regularPrice}
-                        onChange={(e) =>
-                          setSizeVariants((prev) =>
-                            prev.map((item, i) =>
-                              i === idx
-                                ? { ...item, regularPrice: e.target.value }
-                                : item
+                          }
+                        />
+                        <Input
+                          type="number"
+                          min={1}
+                          placeholder="Regular Price (BDT)"
+                          value={variant.regularPrice}
+                          onChange={(e) =>
+                            setSizeVariants((prev) =>
+                              prev.map((item, i) =>
+                                i === idx
+                                  ? { ...item, regularPrice: e.target.value }
+                                  : item
+                              )
                             )
-                          )
-                        }
-                      />
-                      <Input
-                        type="number"
-                        min={1}
-                        placeholder="Sale Price (optional)"
-                        value={variant.salePrice}
-                        onChange={(e) =>
-                          setSizeVariants((prev) =>
-                            prev.map((item, i) =>
-                              i === idx
-                                ? { ...item, salePrice: e.target.value }
-                                : item
+                          }
+                        />
+                        <Input
+                          type="number"
+                          min={1}
+                          placeholder="Sale Price (optional)"
+                          value={variant.salePrice}
+                          onChange={(e) =>
+                            setSizeVariants((prev) =>
+                              prev.map((item, i) =>
+                                i === idx
+                                  ? { ...item, salePrice: e.target.value }
+                                  : item
+                              )
                             )
-                          )
-                        }
-                      />
-                      <Input
-                        placeholder="Image URL (optional)"
-                        value={variant.imageUrl}
-                        onChange={(e) =>
-                          setSizeVariants((prev) =>
-                            prev.map((item, i) =>
-                              i === idx
-                                ? { ...item, imageUrl: e.target.value }
-                                : item
+                          }
+                        />
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() =>
+                            setSizeVariants((prev) =>
+                              prev.filter((_, i) => i !== idx)
                             )
-                          )
-                        }
-                      />
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        onClick={() =>
-                          setSizeVariants((prev) =>
-                            prev.filter((_, i) => i !== idx)
-                          )
-                        }
-                      >
-                        Remove
-                      </Button>
+                          }
+                        >
+                          Remove
+                        </Button>
+                      </div>
+                      <div className="flex flex-col gap-2 sm:flex-row sm:items-start">
+                        <textarea
+                          rows={2}
+                          placeholder="Variant Image URLs (one per line, optional)"
+                          value={variant.imageUrlsText}
+                          onChange={(e) =>
+                            setSizeVariants((prev) =>
+                              prev.map((item, i) =>
+                                i === idx
+                                  ? { ...item, imageUrlsText: e.target.value }
+                                  : item
+                              )
+                            )
+                          }
+                          className="flex-1 rounded-md border border-input bg-background px-3 py-1.5 text-xs"
+                        />
+                        <label className="inline-flex cursor-pointer items-center justify-center rounded-md border border-input bg-background px-3 py-1.5 text-xs font-medium hover:bg-accent">
+                          Upload Images
+                          <input
+                            type="file"
+                            accept="image/*"
+                            multiple
+                            className="hidden"
+                            onChange={async (e) => {
+                              const files = e.target.files;
+                              if (!files?.length) return;
+                              const uploaded: string[] = [];
+                              for (const file of Array.from(files)) {
+                                const fd = new FormData();
+                                fd.append("file", file);
+                                const res = await fetch("/api/uploads", {
+                                  method: "POST",
+                                  body: fd,
+                                });
+                                if (res.ok) {
+                                  const data = (await res.json()) as { url?: string };
+                                  if (data.url) uploaded.push(data.url);
+                                }
+                              }
+                              if (uploaded.length > 0) {
+                                setSizeVariants((prev) =>
+                                  prev.map((item, i) =>
+                                    i === idx
+                                      ? {
+                                          ...item,
+                                          imageUrlsText: [
+                                            item.imageUrlsText.trim(),
+                                            ...uploaded,
+                                          ]
+                                            .filter(Boolean)
+                                            .join("\n"),
+                                        }
+                                      : item
+                                  )
+                                );
+                                toast.success(`Uploaded ${uploaded.length} image(s) for ${variant.size || "variant"}.`);
+                              } else {
+                                toast.error("Failed to upload variant image(s).");
+                              }
+                              e.target.value = "";
+                            }}
+                          />
+                        </label>
+                      </div>
                     </div>
                   ))}
                 </div>

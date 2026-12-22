@@ -13,6 +13,7 @@ interface SizeVariant {
   regularPrice: number;
   salePrice?: number | null;
   imageUrl?: string | null;
+  imageUrls?: string[];
 }
 
 interface ProductActionsProps {
@@ -120,9 +121,14 @@ export function ProductActions({
                   onClick={() => {
                     setSelectedSizeIndex(idx);
                     if (typeof window !== "undefined") {
+                      const urls = variant.imageUrls?.length
+                        ? variant.imageUrls
+                        : variant.imageUrl
+                        ? [variant.imageUrl]
+                        : null;
                       window.dispatchEvent(
                         new CustomEvent("veloura:variant-image", {
-                          detail: variant.imageUrl || null,
+                          detail: urls,
                         })
                       );
                     }
