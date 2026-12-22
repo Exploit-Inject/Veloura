@@ -162,6 +162,7 @@ export async function POST(request: Request) {
     usageInstructions: parsed.data.usageInstructions,
     skinTypes: parsed.data.skinTypes,
     productSize: parsed.data.productSize,
+    sizeVariants: parsed.data.sizeVariants ?? [],
     countryOfOrigin: parsed.data.countryOfOrigin,
     batchInformation: parsed.data.batchInformation ?? null,
     expiryDate: parsed.data.expiryDate ?? null,

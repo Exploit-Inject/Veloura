@@ -67,6 +67,13 @@ export interface ProductImage {
   order: number;
 }
 
+export interface ProductSizeVariant {
+  size: string;
+  regularPrice: number;
+  salePrice?: number | null;
+  imageUrl?: string | null;
+}
+
 export interface ProductDocument {
   _id: ObjectId;
   name: string;
@@ -87,6 +94,7 @@ export interface ProductDocument {
   usageInstructions: string;
   skinTypes: string[];
   productSize: string;
+  sizeVariants?: ProductSizeVariant[];
   countryOfOrigin: string;
   batchInformation?: string | null;
   expiryDate?: Date | null;

@@ -111,6 +111,7 @@ export async function PATCH(request: Request, context: RouteContext) {
         usageInstructions: parsed.data.usageInstructions,
         skinTypes: parsed.data.skinTypes,
         productSize: parsed.data.productSize,
+        sizeVariants: parsed.data.sizeVariants ?? [],
         countryOfOrigin: parsed.data.countryOfOrigin,
         batchInformation: parsed.data.batchInformation ?? null,
         expiryDate: parsed.data.expiryDate ?? null,

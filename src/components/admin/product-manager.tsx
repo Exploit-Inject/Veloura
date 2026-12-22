@@ -39,6 +39,12 @@ interface AdminProductRow {
   stockQuantity: number;
   lowStockThreshold: number;
   productSize: string;
+  sizeVariants?: Array<{
+    size: string;
+    regularPrice: number;
+    salePrice?: number | null;
+    imageUrl?: string | null;
+  }>;
   countryOfOrigin: string;
   shortDescription: string;
   description: string;
@@ -80,6 +86,9 @@ export function ProductManager() {
   const [salePrice, setSalePrice] = useState("");
   const [stockQuantity, setStockQuantity] = useState("0");
   const [productSize, setProductSize] = useState("");
+  const [sizeVariants, setSizeVariants] = useState<
+    Array<{ size: string; regularPrice: string; salePrice: string; imageUrl: string }>
+  >([]);
   const [countryOfOrigin, setCountryOfOrigin] = useState("USA");
   const [shortDescription, setShortDescription] = useState("");
   const [description, setDescription] = useState("");
@@ -201,6 +210,7 @@ export function ProductManager() {
     setSalePrice("");
     setStockQuantity("0");
     setProductSize("");
+    setSizeVariants([]);
     setCountryOfOrigin("USA");
     setShortDescription("");
     setDescription("");
@@ -223,6 +233,14 @@ export function ProductManager() {
     setSalePrice(p.salePrice ? String(p.salePrice) : "");
     setStockQuantity(String(p.stockQuantity));
     setProductSize(p.productSize);
+    setSizeVariants(
+      (p.sizeVariants ?? []).map((v) => ({
+        size: v.size,
+        regularPrice: String(v.regularPrice),
+        salePrice: v.salePrice ? String(v.salePrice) : "",
+        imageUrl: v.imageUrl ?? "",
+      }))
+    );
     setCountryOfOrigin(p.countryOfOrigin);
     setShortDescription(p.shortDescription);
     setDescription(p.description);
@@ -261,6 +279,14 @@ export function ProductManager() {
         stockQuantity: Number(stockQuantity),
         lowStockThreshold: 5,
         productSize,
+        sizeVariants: sizeVariants
+          .filter((v) => v.size.trim() && Number(v.regularPrice) > 0)
+          .map((v) => ({
+            size: v.size.trim(),
+            regularPrice: Number(v.regularPrice),
+            salePrice: v.salePrice ? Number(v.salePrice) : null,
+            imageUrl: v.imageUrl.trim() || null,
+          })),
         countryOfOrigin,
         shortDescription,
         description,
@@ -573,6 +599,105 @@ export function ProductManager() {
                       required
                     />
                   </div>
+                </div>
+
+                <div className="space-y-2 rounded-lg border border-border/70 bg-muted/20 p-3">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <Label className="text-sm font-medium">
+                        Size &amp; Price Variants (optional)
+                      </Label>
+                      <p className="text-xs text-muted-foreground">
+                        Set different prices per size (e.g., 100ml = 250 BDT, 355ml = 500 BDT).
+                      </p>
+                    </div>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() =>
+                        setSizeVariants((prev) => [
+                          ...prev,
+                          { size: "", regularPrice: "", salePrice: "", imageUrl: "" },
+                        ])
+                      }
+                    >
+                      + Add Size Price
+                    </Button>
+                  </div>
+                  {sizeVariants.map((variant, idx) => (
+                    <div
+                      key={idx}
+                      className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_1fr_1fr_1.4fr_auto]"
+                    >
+                      <Input
+                        placeholder="Size (e.g. 100ml)"
+                        value={variant.size}
+                        onChange={(e) =>
+                          setSizeVariants((prev) =>
+                            prev.map((item, i) =>
+                              i === idx ? { ...item, size: e.target.value } : item
+                            )
+                          )
+                        }
+                      />
+                      <Input
+                        type="number"
+                        min={1}
+                        placeholder="Regular Price (BDT)"
+                        value={variant.regularPrice}
+                        onChange={(e) =>
+                          setSizeVariants((prev) =>
+                            prev.map((item, i) =>
+                              i === idx
+                                ? { ...item, regularPrice: e.target.value }
+                                : item
+                            )
+                          )
+                        }
+                      />
+                      <Input
+                        type="number"
+                        min={1}
+                        placeholder="Sale Price (optional)"
+                        value={variant.salePrice}
+                        onChange={(e) =>
+                          setSizeVariants((prev) =>
+                            prev.map((item, i) =>
+                              i === idx
+                                ? { ...item, salePrice: e.target.value }
+                                : item
+                            )
+                          )
+                        }
+                      />
+                      <Input
+                        placeholder="Image URL (optional)"
+                        value={variant.imageUrl}
+                        onChange={(e) =>
+                          setSizeVariants((prev) =>
+                            prev.map((item, i) =>
+                              i === idx
+                                ? { ...item, imageUrl: e.target.value }
+                                : item
+                            )
+                          )
+                        }
+                      />
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() =>
+                          setSizeVariants((prev) =>
+                            prev.filter((_, i) => i !== idx)
+                          )
+                        }
+                      >
+                        Remove
+                      </Button>
+                    </div>
+                  ))}
                 </div>
 
                 <div className="space-y-1.5">

@@ -20,20 +20,34 @@ interface ProductGalleryProps {
  */
 export function ProductGallery({ images, productName }: ProductGalleryProps) {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [variantImageUrl, setVariantImageUrl] = useState<string | null>(null);
   const [isHovered, setIsHovered] = useState(false);
   const [zoomOrigin, setZoomOrigin] = useState({ x: 50, y: 50 });
 
   const hasMultiple = images.length > 1;
   const safeIndex = activeIndex < images.length ? activeIndex : 0;
-  const activeImage = images[safeIndex];
+  const activeImage = variantImageUrl
+    ? { url: variantImageUrl, alt: productName }
+    : images[safeIndex];
 
   useEffect(() => {
-    if (!hasMultiple || isHovered) return;
+    const handleVariantImage = (e: Event) => {
+      const customEvent = e as CustomEvent<string | null>;
+      setVariantImageUrl(customEvent.detail || null);
+    };
+    window.addEventListener("veloura:variant-image", handleVariantImage);
+    return () => {
+      window.removeEventListener("veloura:variant-image", handleVariantImage);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!hasMultiple || isHovered || variantImageUrl) return;
     const timer = setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % images.length);
     }, 4000);
     return () => clearInterval(timer);
-  }, [hasMultiple, isHovered, images.length]);
+  }, [hasMultiple, isHovered, variantImageUrl, images.length]);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -119,7 +133,10 @@ export function ProductGallery({ images, productName }: ProductGalleryProps) {
             <button
               key={`${img.url}-${i}`}
               type="button"
-              onClick={() => setActiveIndex(i)}
+              onClick={() => {
+                setVariantImageUrl(null);
+                setActiveIndex(i);
+              }}
               aria-label={`View image ${i + 1}`}
               className={cn(
                 "aspect-square overflow-hidden rounded-lg border bg-secondary transition",
