@@ -58,7 +58,16 @@ export default async function RootLayout({
         const { getDatabase } = await import("@/lib/mongodb");
         const db = await getDatabase();
         const flag = await db.collection("site_settings").findOne({ key: "installed" });
-        if (flag?.installedAt) lockExists = true;
+        if (flag?.installedAt) {
+          lockExists = true;
+        } else {
+          const existingUser = await db
+            .collection("users")
+            .findOne({}, { projection: { _id: 1 } });
+          if (existingUser) {
+            lockExists = true;
+          }
+        }
       } catch {
         // ignore
       }
