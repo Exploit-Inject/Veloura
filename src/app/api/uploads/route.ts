@@ -4,6 +4,8 @@ import { checkDistributedRateLimit } from "@/lib/security/distributed-rate-limit
 import { getClientIp } from "@/lib/security/rate-limit";
 import {
   isCloudinaryConfigured,
+  isImageStorageConfigured,
+  isImgbbConfigured,
   sanitizeAndReencodeImage,
   uploadProductImage,
 } from "@/lib/services/image-storage";
@@ -13,8 +15,12 @@ export async function GET() {
   if (errorResponse) return errorResponse;
 
   return NextResponse.json({
-    configured: isCloudinaryConfigured(),
-    provider: isCloudinaryConfigured() ? "cloudinary" : "none",
+    configured: isImageStorageConfigured(),
+    provider: isImgbbConfigured()
+      ? "imgbb"
+      : isCloudinaryConfigured()
+        ? "cloudinary"
+        : "none",
   });
 }
 
@@ -71,11 +77,11 @@ export async function POST(request: Request) {
     );
   }
 
-  if (!isCloudinaryConfigured()) {
+  if (!isImageStorageConfigured()) {
     return NextResponse.json(
       {
         error:
-          "Cloud image storage (Cloudinary) is not configured in environment variables. You can enter hosted image URLs directly.",
+          "Image storage (ImgBB or Cloudinary) is not configured in environment variables. You can enter hosted image URLs directly.",
       },
       { status: 503 }
     );
