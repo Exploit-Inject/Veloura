@@ -486,11 +486,11 @@ export function ProductManager() {
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <Label>Product Size</Label>
+                    <Label>Product Size(s) (comma-separated)</Label>
                     <Input
                       value={productSize}
                       onChange={(e) => setProductSize(e.target.value)}
-                      placeholder="e.g. 30ml / 236ml"
+                      placeholder="e.g. 30ml, 50ml, 100ml"
                       required
                     />
                   </div>
@@ -501,7 +501,10 @@ export function ProductManager() {
                       onValueChange={(v) => setBrandId(v ?? "")}
                     >
                       <SelectTrigger>
-                        <SelectValue placeholder="Select brand" />
+                        <SelectValue placeholder="Select brand">
+                          {brands.find((b) => b.id === brandId)?.name ??
+                            "Select brand"}
+                        </SelectValue>
                       </SelectTrigger>
                       <SelectContent>
                         {brands.map((b) => (
@@ -519,7 +522,10 @@ export function ProductManager() {
                       onValueChange={(v) => setCategoryId(v ?? "")}
                     >
                       <SelectTrigger>
-                        <SelectValue placeholder="Select category" />
+                        <SelectValue placeholder="Select category">
+                          {categories.find((c) => c.id === categoryId)?.name ??
+                            "Select category"}
+                        </SelectValue>
                       </SelectTrigger>
                       <SelectContent>
                         {categories.map((c) => (

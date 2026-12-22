@@ -10,6 +10,7 @@ import {
 } from "@/components/shared/price-display";
 import { ProductCard } from "@/components/shared/product-card";
 import { ProductActions } from "@/components/storefront/product-actions";
+import { ProductGallery } from "@/components/storefront/product-gallery";
 import { getProductBySlug } from "@/lib/services/storefront";
 
 export const dynamic = "force-dynamic";
@@ -97,39 +98,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
 
       <div className="mt-8 grid gap-10 lg:grid-cols-2">
         {/* Product Gallery */}
-        <div className="space-y-4">
-          <div className="aspect-[4/5] overflow-hidden rounded-xl border border-border bg-secondary">
-            {product.images[0]?.url ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={product.images[0].url}
-                alt={product.images[0].alt || product.name}
-                className="h-full w-full object-cover"
-              />
-            ) : (
-              <div className="flex h-full items-center justify-center text-sm uppercase tracking-widest text-muted-foreground">
-                Volerio
-              </div>
-            )}
-          </div>
-          {product.images.length > 1 && (
-            <div className="grid grid-cols-4 gap-3">
-              {product.images.slice(1, 5).map((img, i) => (
-                <div
-                  key={`${img.url}-${i}`}
-                  className="aspect-square overflow-hidden rounded-lg border border-border bg-secondary"
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={img.url}
-                    alt={img.alt || product.name}
-                    className="h-full w-full object-cover"
-                  />
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
+        <ProductGallery images={product.images} productName={product.name} />
 
         {/* Product Info */}
         <div className="space-y-6">
@@ -177,8 +146,21 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
 
           <dl className="grid grid-cols-2 gap-4 text-sm">
             <div>
-              <dt className="text-muted-foreground">Product Size</dt>
-              <dd className="font-medium">{product.productSize}</dd>
+              <dt className="text-muted-foreground">Product Size(s)</dt>
+              <dd className="mt-1 flex flex-wrap gap-1.5 font-medium">
+                {product.productSize
+                  .split(",")
+                  .map((s) => s.trim())
+                  .filter(Boolean)
+                  .map((size) => (
+                    <span
+                      key={size}
+                      className="rounded-md border border-border/70 bg-muted/40 px-2.5 py-0.5 text-xs font-medium"
+                    >
+                      {size}
+                    </span>
+                  ))}
+              </dd>
             </div>
             <div>
               <dt className="text-muted-foreground">Country of Origin</dt>
