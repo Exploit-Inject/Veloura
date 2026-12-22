@@ -21,6 +21,7 @@ const productSizeVariantSchema = z.object({
   regularPrice: z.number().positive("Variant regular price must be positive"),
   salePrice: z.number().positive().nullable().optional(),
   imageUrl: z.string().trim().max(1000).nullable().optional(),
+  imageUrls: z.array(z.string().trim().max(1000)).optional(),
 });
 
 export const productInputSchema = z

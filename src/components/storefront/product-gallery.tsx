@@ -20,34 +20,44 @@ interface ProductGalleryProps {
  */
 export function ProductGallery({ images, productName }: ProductGalleryProps) {
   const [activeIndex, setActiveIndex] = useState(0);
-  const [variantImageUrl, setVariantImageUrl] = useState<string | null>(null);
+  const [variantImages, setVariantImages] = useState<ProductImage[] | null>(null);
   const [isHovered, setIsHovered] = useState(false);
   const [zoomOrigin, setZoomOrigin] = useState({ x: 50, y: 50 });
 
-  const hasMultiple = images.length > 1;
-  const safeIndex = activeIndex < images.length ? activeIndex : 0;
-  const activeImage = variantImageUrl
-    ? { url: variantImageUrl, alt: productName }
-    : images[safeIndex];
+  const displayImages =
+    variantImages && variantImages.length > 0 ? variantImages : images;
+  const hasMultiple = displayImages.length > 1;
+  const safeIndex = activeIndex < displayImages.length ? activeIndex : 0;
+  const activeImage = displayImages[safeIndex];
 
   useEffect(() => {
     const handleVariantImage = (e: Event) => {
-      const customEvent = e as CustomEvent<string | null>;
-      setVariantImageUrl(customEvent.detail || null);
+      const customEvent = e as CustomEvent<string[] | string | null>;
+      const detail = customEvent.detail;
+      if (Array.isArray(detail) && detail.length > 0) {
+        setVariantImages(detail.map((url) => ({ url, alt: productName })));
+        setActiveIndex(0);
+      } else if (typeof detail === "string" && detail.trim()) {
+        setVariantImages([{ url: detail, alt: productName }]);
+        setActiveIndex(0);
+      } else {
+        setVariantImages(null);
+        setActiveIndex(0);
+      }
     };
     window.addEventListener("veloura:variant-image", handleVariantImage);
     return () => {
       window.removeEventListener("veloura:variant-image", handleVariantImage);
     };
-  }, []);
+  }, [productName]);
 
   useEffect(() => {
-    if (!hasMultiple || isHovered || variantImageUrl) return;
+    if (!hasMultiple || isHovered) return;
     const timer = setInterval(() => {
-      setActiveIndex((prev) => (prev + 1) % images.length);
+      setActiveIndex((prev) => (prev + 1) % displayImages.length);
     }, 4000);
     return () => clearInterval(timer);
-  }, [hasMultiple, isHovered, variantImageUrl, images.length]);
+  }, [hasMultiple, isHovered, displayImages.length]);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -61,12 +71,12 @@ export function ProductGallery({ images, productName }: ProductGalleryProps) {
 
   const goPrev = (e: React.MouseEvent) => {
     e.stopPropagation();
-    setActiveIndex((prev) => (prev - 1 + images.length) % images.length);
+    setActiveIndex((prev) => (prev - 1 + displayImages.length) % displayImages.length);
   };
 
   const goNext = (e: React.MouseEvent) => {
     e.stopPropagation();
-    setActiveIndex((prev) => (prev + 1) % images.length);
+    setActiveIndex((prev) => (prev + 1) % displayImages.length);
   };
 
   if (!activeImage?.url) {
@@ -129,12 +139,11 @@ export function ProductGallery({ images, productName }: ProductGalleryProps) {
 
       {hasMultiple && (
         <div className="grid grid-cols-5 gap-3">
-          {images.map((img, i) => (
+          {displayImages.map((img, i) => (
             <button
               key={`${img.url}-${i}`}
               type="button"
               onClick={() => {
-                setVariantImageUrl(null);
                 setActiveIndex(i);
               }}
               aria-label={`View image ${i + 1}`}

@@ -72,6 +72,7 @@ export interface ProductSizeVariant {
   regularPrice: number;
   salePrice?: number | null;
   imageUrl?: string | null;
+  imageUrls?: string[];
 }
 
 export interface ProductDocument {
