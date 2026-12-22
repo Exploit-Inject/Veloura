@@ -24,12 +24,20 @@ export const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
 const MAX_IMAGE_DIMENSION = 10_000;
 const MAX_INPUT_PIXELS = 100_000_000; // 100 MP decompression bomb guard
 
+export function isImgbbConfigured(): boolean {
+  return Boolean(process.env.IMGBB_API_KEY);
+}
+
 export function isCloudinaryConfigured(): boolean {
   return Boolean(
     process.env.CLOUDINARY_CLOUD_NAME &&
       process.env.CLOUDINARY_API_KEY &&
       process.env.CLOUDINARY_API_SECRET
   );
+}
+
+export function isImageStorageConfigured(): boolean {
+  return isImgbbConfigured() || isCloudinaryConfigured();
 }
 
 export function validateImageFile(file: File): string | null {
@@ -245,7 +253,7 @@ export async function sanitizeAndReencodeImage(
 }
 
 /**
- * Decodes, sanitizes, and uploads a validated image to Cloudinary when configured.
+ * Decodes, sanitizes, and uploads a validated image to ImgBB or Cloudinary when configured.
  */
 export async function uploadProductImage(
   file: File,
@@ -253,13 +261,42 @@ export async function uploadProductImage(
 ): Promise<UploadedImageResult> {
   const sanitized = await sanitizeAndReencodeImage(file);
 
+  const imgbbKey = process.env.IMGBB_API_KEY;
+  if (imgbbKey) {
+    const formData = new FormData();
+    formData.append("image", sanitized.buffer.toString("base64"));
+
+    const response = await fetch(
+      `https://api.imgbb.com/1/upload?key=${encodeURIComponent(imgbbKey)}`,
+      { method: "POST", body: formData }
+    );
+
+    if (!response.ok) {
+      throw new Error("ImgBB image upload failed.");
+    }
+
+    const data = (await response.json()) as {
+      success?: boolean;
+      data?: { url?: string; id?: string };
+    };
+
+    if (!data.success || !data.data?.url) {
+      throw new Error("Invalid response from ImgBB.");
+    }
+
+    return {
+      url: data.data.url,
+      publicId: data.data.id ?? `imgbb-${Date.now()}`,
+    };
+  }
+
   const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
   const apiKey = process.env.CLOUDINARY_API_KEY;
   const apiSecret = process.env.CLOUDINARY_API_SECRET;
 
   if (!cloudName || !apiKey || !apiSecret) {
     throw new Error(
-      "Cloudinary image storage is not configured. Set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET, or provide direct image URLs."
+      "Image storage is not configured. Set IMGBB_API_KEY or Cloudinary credentials, or provide direct image URLs."
     );
   }
 

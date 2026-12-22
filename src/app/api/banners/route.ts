@@ -8,7 +8,13 @@ import { logAuditEvent } from "@/lib/services/audit";
 const bannerSchema = z.object({
   title: z.string().trim().min(2).max(200),
   subtitle: z.string().trim().max(400).nullable().optional(),
-  imageUrl: z.string().url().or(z.literal("")),
+  imageUrl: z
+    .string()
+    .trim()
+    .refine(
+      (v) => v === "" || v.startsWith("/") || /^https?:\/\//i.test(v),
+      "Invalid image URL"
+    ),
   linkUrl: z.string().trim().max(300).nullable().optional(),
   placement: z.enum(["HERO", "PROMO", "ANNOUNCEMENT"]),
   sortOrder: z.number().int().min(0).default(0),

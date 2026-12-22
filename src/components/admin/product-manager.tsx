@@ -90,6 +90,7 @@ export function ProductManager() {
   const [isFlashSale, setIsFlashSale] = useState(false);
   const [isPublished, setIsPublished] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [uploadingImages, setUploadingImages] = useState(false);
 
   const loadData = useCallback(async () => {
     const params = new URLSearchParams();
@@ -145,7 +146,46 @@ export function ProductManager() {
         if (active) setLoading(false);
       });
 
-    return () => {
+    async function handleProductImageUpload(
+    e: React.ChangeEvent<HTMLInputElement>
+  ) {
+    const files = Array.from(e.target.files ?? []);
+    e.target.value = "";
+    if (files.length === 0) return;
+
+    setUploadingImages(true);
+    try {
+      const uploadedUrls: string[] = [];
+      for (const file of files) {
+        const fd = new FormData();
+        fd.append("file", file);
+        const res = await fetch("/api/uploads", {
+          method: "POST",
+          body: fd,
+        });
+        const data = (await res.json()) as { url?: string; error?: string };
+        if (!res.ok || !data.url) {
+          toast.error(data.error ?? `Failed to upload ${file.name}`);
+          continue;
+        }
+        uploadedUrls.push(data.url);
+      }
+
+      if (uploadedUrls.length > 0) {
+        setImageUrlsText((prev) => {
+          const existing = prev.trim();
+          return existing
+            ? `${existing}\n${uploadedUrls.join("\n")}`
+            : uploadedUrls.join("\n");
+        });
+        toast.success(`Uploaded ${uploadedUrls.length} image(s).`);
+      }
+    } finally {
+      setUploadingImages(false);
+    }
+  }
+
+  return () => {
       active = false;
     };
   }, [q, status]);
@@ -308,6 +348,45 @@ export function ProductManager() {
 
     toast.success(data.message ?? "CSV imported.");
     await loadData();
+  }
+
+  async function handleProductImageUpload(
+    e: React.ChangeEvent<HTMLInputElement>
+  ) {
+    const files = Array.from(e.target.files ?? []);
+    e.target.value = "";
+    if (files.length === 0) return;
+
+    setUploadingImages(true);
+    try {
+      const uploadedUrls: string[] = [];
+      for (const file of files) {
+        const fd = new FormData();
+        fd.append("file", file);
+        const res = await fetch("/api/uploads", {
+          method: "POST",
+          body: fd,
+        });
+        const data = (await res.json()) as { url?: string; error?: string };
+        if (!res.ok || !data.url) {
+          toast.error(data.error ?? `Failed to upload ${file.name}`);
+          continue;
+        }
+        uploadedUrls.push(data.url);
+      }
+
+      if (uploadedUrls.length > 0) {
+        setImageUrlsText((prev) => {
+          const existing = prev.trim();
+          return existing
+            ? `${existing}\n${uploadedUrls.join("\n")}`
+            : uploadedUrls.join("\n");
+        });
+        toast.success(`Uploaded ${uploadedUrls.length} image(s).`);
+      }
+    } finally {
+      setUploadingImages(false);
+    }
   }
 
   return (
@@ -525,13 +604,27 @@ export function ProductManager() {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label>Image URLs (one URL per line, ordered)</Label>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <Label>Image URLs (one URL per line, ordered)</Label>
+                    <label className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-border bg-secondary/60 px-2.5 text-xs font-medium hover:bg-secondary">
+                      <Upload className="h-3.5 w-3.5" />
+                      {uploadingImages ? "Uploading..." : "Upload Image(s)"}
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        multiple
+                        disabled={uploadingImages}
+                        onChange={handleProductImageUpload}
+                        className="hidden"
+                      />
+                    </label>
+                  </div>
                   <textarea
                     value={imageUrlsText}
                     onChange={(e) => setImageUrlsText(e.target.value)}
                     required
                     rows={3}
-                    placeholder="https://..."
+                    placeholder="https://... or click Upload Image(s)"
                     className="w-full rounded-md border border-input bg-background px-3 py-2 font-mono text-xs"
                   />
                 </div>
