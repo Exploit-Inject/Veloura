@@ -13,6 +13,7 @@ import { Breadcrumbs } from "@/components/shared/breadcrumbs";
 import { EmptyState } from "@/components/shared/empty-state";
 import { formatBDT } from "@/components/shared/price-display";
 import { useCart } from "@/components/storefront/cart-provider";
+import { DistrictSelect } from "@/components/shared/district-select";
 
 interface ShippingConfig {
   insideDhakaCharge: number;
@@ -419,10 +420,10 @@ export default function CheckoutPage() {
             <div className="grid gap-4 sm:grid-cols-3">
               <div className="space-y-1.5">
                 <Label htmlFor="co-city">City / District</Label>
-                <Input
+                <DistrictSelect
                   id="co-city"
                   value={city}
-                  onChange={(e) => setCity(e.target.value)}
+                  onChange={setCity}
                   required
                 />
               </div>

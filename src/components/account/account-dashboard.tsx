@@ -24,6 +24,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ChangePasswordForm } from "@/components/shared/change-password-form";
+import { DistrictSelect } from "@/components/shared/district-select";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ProfileForm } from "@/components/auth/profile-form";
@@ -615,9 +616,9 @@ export function AccountDashboard({
                     </div>
                     <div className="space-y-1.5">
                       <Label>City / District</Label>
-                      <Input
+                      <DistrictSelect
                         value={city}
-                        onChange={(e) => setCity(e.target.value)}
+                        onChange={setCity}
                         required
                       />
                     </div>

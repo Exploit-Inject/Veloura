@@ -9,9 +9,11 @@ import { DEFAULT_COMPANY_NAME } from "@/lib/services/store-settings";
 
 const settingsSchema = z.object({
   companyName: z.string().trim().min(1).max(80).optional().or(z.literal("")),
+  baseDistrict: z.string().trim().min(1).max(60).optional().or(z.literal("")),
   insideDhakaCharge: z.number().min(0),
   outsideDhakaCharge: z.number().min(0),
   freeShippingThreshold: z.number().positive().nullable().optional(),
+  showDeliveryChargeOnProduct: z.boolean().optional(),
   whatsappNumber: z.string().trim().max(30).optional().or(z.literal("")),
   supportEmail: z.string().email().optional().or(z.literal("")),
   instagramUrl: z.string().trim().url().optional().or(z.literal("")),
@@ -37,6 +39,10 @@ export async function GET() {
 
   return NextResponse.json({
     companyName: rawCompanyName || DEFAULT_COMPANY_NAME,
+    baseDistrict:
+      typeof shippingDoc?.baseDistrict === "string" && shippingDoc.baseDistrict.trim()
+        ? shippingDoc.baseDistrict.trim()
+        : "Dhaka",
     insideDhakaCharge:
       typeof shippingDoc?.insideDhakaCharge === "number"
         ? shippingDoc.insideDhakaCharge
@@ -49,6 +55,10 @@ export async function GET() {
       typeof shippingDoc?.freeShippingThreshold === "number"
         ? shippingDoc.freeShippingThreshold
         : null,
+    showDeliveryChargeOnProduct:
+      typeof shippingDoc?.showDeliveryChargeOnProduct === "boolean"
+        ? shippingDoc.showDeliveryChargeOnProduct
+        : true,
     whatsappNumber: (supportDoc?.whatsappNumber as string | undefined) ?? "",
     supportEmail: (supportDoc?.supportEmail as string | undefined) ?? "",
     instagramUrl: (supportDoc?.instagramUrl as string | undefined) ?? "",
@@ -82,9 +92,12 @@ export async function PUT(request: Request) {
       {
         $set: {
           key: "shipping",
+          baseDistrict: parsed.data.baseDistrict?.trim() || "Dhaka",
           insideDhakaCharge: parsed.data.insideDhakaCharge,
           outsideDhakaCharge: parsed.data.outsideDhakaCharge,
           freeShippingThreshold: parsed.data.freeShippingThreshold ?? null,
+          showDeliveryChargeOnProduct:
+            parsed.data.showDeliveryChargeOnProduct ?? true,
           updatedAt: now,
         },
       },
