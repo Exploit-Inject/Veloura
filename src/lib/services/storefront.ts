@@ -1,5 +1,6 @@
 import { ObjectId, type Filter, type Sort } from "mongodb";
 import { dbCollections } from "@/lib/db/collections";
+import { expandBilingualSearchTerms } from "@/lib/utils/search-keywords";
 import type {
   BannerDocument,
   BrandDocument,
@@ -414,9 +415,11 @@ export async function getShopProducts(params: ShopFilterParams) {
   }
 
   if (params.q?.trim()) {
-    const rawQuery = params.q.trim();
-    const escaped = rawQuery.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const regex = new RegExp(escaped, "i");
+    const terms = expandBilingualSearchTerms(params.q);
+    const pattern = terms
+      .map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+      .join("|");
+    const regex = new RegExp(pattern, "i");
 
     const matchingBrandIds = maps.brands
       .filter((b) => regex.test(b.name))
