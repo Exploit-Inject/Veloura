@@ -7,12 +7,16 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { authClient } from "@/lib/auth-client";
+import { DistrictSelect } from "@/components/shared/district-select";
 
 export default function AdminSettingsPage() {
   const [companyName, setCompanyName] = useState("Volerio");
+  const [baseDistrict, setBaseDistrict] = useState("Dhaka");
   const [insideDhaka, setInsideDhaka] = useState("70");
   const [outsideDhaka, setOutsideDhaka] = useState("130");
   const [freeThreshold, setFreeThreshold] = useState("");
+  const [showDeliveryChargeOnProduct, setShowDeliveryChargeOnProduct] =
+    useState(true);
   const [whatsappNumber, setWhatsappNumber] = useState("");
   const [supportEmail, setSupportEmail] = useState("");
   const [instagramUrl, setInstagramUrl] = useState("");
@@ -32,9 +36,11 @@ export default function AdminSettingsPage() {
         r.ok
           ? (r.json() as Promise<{
               companyName?: string;
+              baseDistrict?: string;
               insideDhakaCharge: number;
               outsideDhakaCharge: number;
               freeShippingThreshold: number | null;
+              showDeliveryChargeOnProduct?: boolean;
               whatsappNumber: string;
               supportEmail: string;
               instagramUrl: string;
@@ -47,10 +53,14 @@ export default function AdminSettingsPage() {
       .then((d) => {
         if (!active || !d) return;
         setCompanyName(d.companyName?.trim() || "Volerio");
+        setBaseDistrict(d.baseDistrict?.trim() || "Dhaka");
         setInsideDhaka(String(d.insideDhakaCharge));
         setOutsideDhaka(String(d.outsideDhakaCharge));
         setFreeThreshold(
           d.freeShippingThreshold ? String(d.freeShippingThreshold) : ""
+        );
+        setShowDeliveryChargeOnProduct(
+          d.showDeliveryChargeOnProduct ?? true
         );
         setWhatsappNumber(d.whatsappNumber ?? "");
         setSupportEmail(d.supportEmail ?? "");
@@ -74,9 +84,11 @@ export default function AdminSettingsPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           companyName: companyName.trim() || "Volerio",
+          baseDistrict: baseDistrict.trim() || "Dhaka",
           insideDhakaCharge: Number(insideDhaka),
           outsideDhakaCharge: Number(outsideDhaka),
           freeShippingThreshold: freeThreshold ? Number(freeThreshold) : null,
+          showDeliveryChargeOnProduct,
           whatsappNumber,
           supportEmail,
           instagramUrl,
@@ -124,9 +136,18 @@ export default function AdminSettingsPage() {
               />
             </div>
 
+            <div className="space-y-1.5">
+              <Label>Base Delivery District (Your Store Location)</Label>
+              <DistrictSelect
+                value={baseDistrict}
+                onChange={setBaseDistrict}
+                required
+              />
+            </div>
+
             <div className="grid gap-4 sm:grid-cols-3">
               <div className="space-y-1.5">
-                <Label>Inside Dhaka (BDT)</Label>
+                <Label>Inside {baseDistrict || "Base District"} (BDT)</Label>
                 <Input
                   type="number"
                   min={0}
@@ -136,7 +157,7 @@ export default function AdminSettingsPage() {
                 />
               </div>
               <div className="space-y-1.5">
-                <Label>Outside Dhaka (BDT)</Label>
+                <Label>Outside {baseDistrict || "Base District"} (BDT)</Label>
                 <Input
                   type="number"
                   min={0}
@@ -156,6 +177,18 @@ export default function AdminSettingsPage() {
                 />
               </div>
             </div>
+
+            <label className="flex cursor-pointer items-center gap-2.5 text-sm">
+              <input
+                type="checkbox"
+                checked={showDeliveryChargeOnProduct}
+                onChange={(e) =>
+                  setShowDeliveryChargeOnProduct(e.target.checked)
+                }
+                className="h-4 w-4 rounded border-input accent-primary"
+              />
+              <span>Show delivery charge estimate on product pages</span>
+            </label>
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">

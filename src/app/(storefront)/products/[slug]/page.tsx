@@ -10,7 +10,10 @@ import {
 } from "@/components/shared/price-display";
 import { ProductCard } from "@/components/shared/product-card";
 import { ProductActions } from "@/components/storefront/product-actions";
+import { ProductDeliveryEstimate } from "@/components/storefront/product-delivery-estimate";
 import { ProductGallery } from "@/components/storefront/product-gallery";
+import { DEFAULT_SHIPPING_CONFIG } from "@/config/shipping";
+import { getDatabase } from "@/lib/mongodb";
 import { getProductBySlug } from "@/lib/services/storefront";
 
 export const dynamic = "force-dynamic";
@@ -50,10 +53,36 @@ export async function generateMetadata({
 
 export default async function ProductDetailPage({ params }: ProductPageProps) {
   const { slug } = await params;
-  const data = await getProductBySlug(slug);
+  const [data, shippingDoc] = await Promise.all([
+    getProductBySlug(slug),
+    getDatabase()
+      .then((db) => db.collection("site_settings").findOne({ key: "shipping" }))
+      .catch(() => null),
+  ]);
   if (!data) {
     notFound();
   }
+
+  const baseDistrict =
+    typeof shippingDoc?.baseDistrict === "string" && shippingDoc.baseDistrict.trim()
+      ? shippingDoc.baseDistrict.trim()
+      : "Dhaka";
+  const insideCharge =
+    typeof shippingDoc?.insideDhakaCharge === "number"
+      ? shippingDoc.insideDhakaCharge
+      : DEFAULT_SHIPPING_CONFIG.insideDhakaCharge;
+  const outsideCharge =
+    typeof shippingDoc?.outsideDhakaCharge === "number"
+      ? shippingDoc.outsideDhakaCharge
+      : DEFAULT_SHIPPING_CONFIG.outsideDhakaCharge;
+  const freeShippingThreshold =
+    typeof shippingDoc?.freeShippingThreshold === "number"
+      ? shippingDoc.freeShippingThreshold
+      : null;
+  const showDeliveryChargeOnProduct =
+    typeof shippingDoc?.showDeliveryChargeOnProduct === "boolean"
+      ? shippingDoc.showDeliveryChargeOnProduct
+      : true;
 
   const { product, relatedProducts, reviews } = data;
   const discountPct = getDiscountPercentage(
@@ -160,6 +189,14 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
             unitPrice={effectivePrice}
             stockQuantity={product.stockQuantity}
             sizeVariants={product.sizeVariants}
+          />
+
+          <ProductDeliveryEstimate
+            baseDistrict={baseDistrict}
+            insideCharge={insideCharge}
+            outsideCharge={outsideCharge}
+            freeShippingThreshold={freeShippingThreshold}
+            showDeliveryChargeOnProduct={showDeliveryChargeOnProduct}
           />
 
           <Separator />
