@@ -186,6 +186,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
             productId={product.id}
             productSlug={product.slug}
             productName={product.name}
+            productSize={product.productSize}
             unitPrice={effectivePrice}
             stockQuantity={product.stockQuantity}
             sizeVariants={product.sizeVariants}
@@ -202,23 +203,6 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
           <Separator />
 
           <dl className="grid grid-cols-2 gap-4 text-sm">
-            <div>
-              <dt className="text-muted-foreground">Product Size(s)</dt>
-              <dd className="mt-1 flex flex-wrap gap-1.5 font-medium">
-                {product.productSize
-                  .split(",")
-                  .map((s) => s.trim())
-                  .filter(Boolean)
-                  .map((size) => (
-                    <span
-                      key={size}
-                      className="rounded-md border border-border/70 bg-muted/40 px-2.5 py-0.5 text-xs font-medium"
-                    >
-                      {size}
-                    </span>
-                  ))}
-              </dd>
-            </div>
             <div>
               <dt className="text-muted-foreground">Country of Origin</dt>
               <dd className="font-medium">{product.countryOfOrigin}</dd>
