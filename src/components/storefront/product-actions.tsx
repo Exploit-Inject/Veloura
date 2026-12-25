@@ -20,6 +20,7 @@ interface ProductActionsProps {
   productId: string;
   productSlug?: string;
   productName: string;
+  productSize?: string;
   unitPrice: number;
   stockQuantity: number;
   sizeVariants?: SizeVariant[];
@@ -29,6 +30,7 @@ export function ProductActions({
   productId,
   productSlug,
   productName,
+  productSize,
   unitPrice,
   stockQuantity,
   sizeVariants = [],
@@ -42,7 +44,28 @@ export function ProductActions({
   const outOfStock = stockQuantity <= 0;
   const maxQty = Math.max(1, stockQuantity);
 
-  const activeVariant = sizeVariants[selectedSizeIndex];
+  const allSizeOptions: SizeVariant[] = (() => {
+    const baseSize = productSize?.trim();
+    if (sizeVariants.length === 0) {
+      return baseSize
+        ? [{ size: baseSize, regularPrice: unitPrice, salePrice: null }]
+        : [];
+    }
+    if (
+      baseSize &&
+      !sizeVariants.some(
+        (v) => v.size.trim().toLowerCase() === baseSize.toLowerCase()
+      )
+    ) {
+      return [
+        { size: baseSize, regularPrice: unitPrice, salePrice: null },
+        ...sizeVariants,
+      ];
+    }
+    return sizeVariants;
+  })();
+
+  const activeVariant = allSizeOptions[selectedSizeIndex];
   const activeUnitPrice = activeVariant
     ? activeVariant.salePrice ?? activeVariant.regularPrice
     : unitPrice;
@@ -100,7 +123,7 @@ export function ProductActions({
 
   return (
     <div className="space-y-4">
-      {sizeVariants.length > 0 && (
+      {allSizeOptions.length > 0 && (
         <div className="space-y-2">
           <div className="flex items-center justify-between text-sm">
             <span className="font-medium text-foreground">Select Size</span>
@@ -111,7 +134,7 @@ export function ProductActions({
             )}
           </div>
           <div className="flex flex-wrap gap-2">
-            {sizeVariants.map((variant, idx) => {
+            {allSizeOptions.map((variant, idx) => {
               const price = variant.salePrice ?? variant.regularPrice;
               const isSelected = idx === selectedSizeIndex;
               return (
