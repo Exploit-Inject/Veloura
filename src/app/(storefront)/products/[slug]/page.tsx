@@ -164,29 +164,13 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <PriceDisplay
-              regularPrice={product.regularPrice}
-              salePrice={product.salePrice}
-              size="lg"
-            />
-            {discountPct && (
-              <Badge className="bg-[var(--color-veloura-rose)] text-white">
-                Save {discountPct}%
-              </Badge>
-            )}
-            <Badge variant={product.stockQuantity > 0 ? "secondary" : "destructive"}>
-              {product.stockQuantity > 0
-                ? `In Stock (${product.stockQuantity})`
-                : "Out of Stock"}
-            </Badge>
-          </div>
-
           <ProductActions
             productId={product.id}
             productSlug={product.slug}
             productName={product.name}
             productSize={product.productSize}
+            regularPrice={product.regularPrice}
+            salePrice={product.salePrice}
             unitPrice={effectivePrice}
             stockQuantity={product.stockQuantity}
             sizeVariants={product.sizeVariants}

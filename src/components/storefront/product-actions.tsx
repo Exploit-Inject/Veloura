@@ -4,7 +4,12 @@ import { useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Heart, Minus, Plus, ShoppingBag } from "lucide-react";
 import { toast } from "sonner";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  getDiscountPercentage,
+  PriceDisplay,
+} from "@/components/shared/price-display";
 import { useCart } from "@/components/storefront/cart-provider";
 import { authClient, useSession } from "@/lib/auth-client";
 
@@ -21,6 +26,8 @@ interface ProductActionsProps {
   productSlug?: string;
   productName: string;
   productSize?: string;
+  regularPrice: number;
+  salePrice?: number | null;
   unitPrice: number;
   stockQuantity: number;
   sizeVariants?: SizeVariant[];
@@ -31,6 +38,8 @@ export function ProductActions({
   productSlug,
   productName,
   productSize,
+  regularPrice,
+  salePrice,
   unitPrice,
   stockQuantity,
   sizeVariants = [],
@@ -90,7 +99,7 @@ export function ProductActions({
     if (!(await ensureSignedIn("Please sign in to add items to your cart."))) {
       return;
     }
-    addItem(productId, qty, activeUnitPrice);
+    addItem(productId, qty, activeUnitPrice, activeVariant?.size);
     toast.success(`Added ${qty} × ${displayName} to cart.`);
   }
 
@@ -98,7 +107,7 @@ export function ProductActions({
     if (!(await ensureSignedIn("Please sign in to continue with your purchase."))) {
       return;
     }
-    addItem(productId, qty, activeUnitPrice);
+    addItem(productId, qty, activeUnitPrice, activeVariant?.size);
     router.push("/checkout");
   }
 
@@ -121,8 +130,34 @@ export function ProductActions({
     }
   }
 
+  const activeRegularPrice = activeVariant
+    ? activeVariant.regularPrice
+    : regularPrice;
+  const activeSalePrice = activeVariant
+    ? activeVariant.salePrice ?? null
+    : salePrice ?? null;
+  const discountPct = getDiscountPercentage(activeRegularPrice, activeSalePrice);
+
   return (
     <div className="space-y-4">
+      <div className="flex flex-wrap items-center gap-3">
+        <PriceDisplay
+          regularPrice={activeRegularPrice}
+          salePrice={activeSalePrice}
+          size="lg"
+        />
+        {discountPct && (
+          <Badge className="bg-[var(--color-veloura-rose)] text-white">
+            Save {discountPct}%
+          </Badge>
+        )}
+        <Badge variant={stockQuantity > 0 ? "secondary" : "destructive"}>
+          {stockQuantity > 0
+            ? `In Stock (${stockQuantity})`
+            : "Out of Stock"}
+        </Badge>
+      </div>
+
       {allSizeOptions.length > 0 && (
         <div className="space-y-2">
           <div className="flex items-center justify-between text-sm">

@@ -10,6 +10,7 @@ const cartValidateSchema = z.object({
         productId: z.string().regex(/^[a-fA-F0-9]{24}$/),
         quantity: z.number().int().min(1).max(99),
         expectedPrice: z.number().positive().optional(),
+        size: z.string().trim().max(60).optional(),
       })
     )
     .max(50),
@@ -53,6 +54,7 @@ export async function POST(request: Request) {
       warnings.push("One or more items are no longer available.");
       return {
         productId: item.productId,
+        size: item.size ?? null,
         available: false,
         inStock: false,
         availableStock: 0,
@@ -67,10 +69,23 @@ export async function POST(request: Request) {
       };
     }
 
-    const unitPrice =
+    const matchedVariant = item.size
+      ? product.sizeVariants?.find(
+          (v) => v.size.trim().toLowerCase() === item.size?.trim().toLowerCase()
+        )
+      : undefined;
+
+    const baseUnitPrice =
       product.salePrice && product.salePrice < product.regularPrice
         ? product.salePrice
         : product.regularPrice;
+
+    const unitPrice = matchedVariant
+      ? matchedVariant.salePrice &&
+        matchedVariant.salePrice < matchedVariant.regularPrice
+        ? matchedVariant.salePrice
+        : matchedVariant.regularPrice
+      : baseUnitPrice;
 
     const effectiveQuantity = Math.min(item.quantity, product.stockQuantity);
     const inStock = product.stockQuantity > 0;
@@ -94,6 +109,7 @@ export async function POST(request: Request) {
 
     return {
       productId: product._id.toString(),
+      size: item.size ?? null,
       available: true,
       inStock,
       availableStock: product.stockQuantity,
