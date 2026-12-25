@@ -9,6 +9,7 @@ import { Separator } from "@/components/ui/separator";
 export function StorefrontFooter() {
   const [companyName, setCompanyName] = useState("Volerio");
   const [whatsapp, setWhatsapp] = useState("");
+  const [baseDistrict, setBaseDistrict] = useState("Dhaka");
 
   useEffect(() => {
     let active = true;
@@ -18,6 +19,7 @@ export function StorefrontFooter() {
           ? (r.json() as Promise<{
               companyName?: string;
               whatsappNumber?: string;
+              baseDistrict?: string;
             }>)
           : null
       )
@@ -25,6 +27,7 @@ export function StorefrontFooter() {
         if (!active || !d) return;
         if (d.companyName?.trim()) setCompanyName(d.companyName.trim());
         if (d.whatsappNumber) setWhatsapp(d.whatsappNumber);
+        if (d.baseDistrict?.trim()) setBaseDistrict(d.baseDistrict.trim());
       })
       .catch(() => {});
     return () => {
@@ -37,7 +40,7 @@ export function StorefrontFooter() {
   return (
     <footer className="mt-auto border-t border-border bg-secondary/45 text-foreground">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-6">
           {/* Column 1: Brand & Hotline */}
           <div className="space-y-4">
             <Link href="/" className="inline-block">
@@ -174,31 +177,17 @@ export function StorefrontFooter() {
             </ul>
           </div>
 
-          {/* Column 5: Delivery & care */}
-          <div className="space-y-3">
+          {/* Column 5: Payment Methods */}
+          <div className="space-y-3 sm:col-span-2 lg:col-span-2">
             <h3 className="text-sm font-semibold text-foreground">
-              Delivery &amp; care
+              We Accept
             </h3>
-            <div className="space-y-3 text-sm text-muted-foreground">
-              <div className="flex items-start gap-2">
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-veloura-rose)]" />
-                <div>
-                  <p className="font-medium text-foreground">
-                    Dhaka &amp; Nationwide
-                  </p>
-                  <p className="mt-0.5 text-xs leading-relaxed">
-                    Cash on Delivery across Inside Dhaka and Outside Dhaka
-                    zones.
-                  </p>
-                </div>
-              </div>
-              <Link
-                href="/contact"
-                className="inline-flex items-center gap-1 text-xs font-medium text-foreground hover:underline"
-              >
-                Send an inquiry <ArrowRight className="h-3 w-3" />
-              </Link>
-            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/payment-methods.jpg"
+              alt="Supported Payment Methods"
+              className="h-auto w-full rounded-lg border border-border/60 object-contain"
+            />
           </div>
         </div>
 
@@ -209,7 +198,6 @@ export function StorefrontFooter() {
             &copy; {new Date().getFullYear()} {companyName}. All rights
             reserved.
           </p>
-          <p>Cash on Delivery &middot; BDT (৳)</p>
         </div>
       </div>
     </footer>

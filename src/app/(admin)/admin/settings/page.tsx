@@ -11,6 +11,8 @@ import { DistrictSelect } from "@/components/shared/district-select";
 
 export default function AdminSettingsPage() {
   const [companyName, setCompanyName] = useState("Volerio");
+  const [logoUrl, setLogoUrl] = useState("/images/logo/logo.png");
+  const [faviconUrl, setFaviconUrl] = useState("/icon.svg");
   const [baseDistrict, setBaseDistrict] = useState("Dhaka");
   const [insideDhaka, setInsideDhaka] = useState("70");
   const [outsideDhaka, setOutsideDhaka] = useState("130");
@@ -36,6 +38,8 @@ export default function AdminSettingsPage() {
         r.ok
           ? (r.json() as Promise<{
               companyName?: string;
+              logoUrl?: string;
+              faviconUrl?: string;
               baseDistrict?: string;
               insideDhakaCharge: number;
               outsideDhakaCharge: number;
@@ -53,6 +57,8 @@ export default function AdminSettingsPage() {
       .then((d) => {
         if (!active || !d) return;
         setCompanyName(d.companyName?.trim() || "Volerio");
+        setLogoUrl(d.logoUrl?.trim() || "/images/logo/logo.png");
+        setFaviconUrl(d.faviconUrl?.trim() || "/icon.svg");
         setBaseDistrict(d.baseDistrict?.trim() || "Dhaka");
         setInsideDhaka(String(d.insideDhakaCharge));
         setOutsideDhaka(String(d.outsideDhakaCharge));
@@ -84,6 +90,8 @@ export default function AdminSettingsPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           companyName: companyName.trim() || "Volerio",
+          logoUrl: logoUrl.trim() || "/images/logo/logo.png",
+          faviconUrl: faviconUrl.trim() || "/icon.svg",
           baseDistrict: baseDistrict.trim() || "Dhaka",
           insideDhakaCharge: Number(insideDhaka),
           outsideDhakaCharge: Number(outsideDhaka),
@@ -134,6 +142,86 @@ export default function AdminSettingsPage() {
                 placeholder="Volerio"
                 required
               />
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label>Website Logo</Label>
+                <div className="flex items-center gap-2">
+                  <Input
+                    value={logoUrl}
+                    onChange={(e) => setLogoUrl(e.target.value)}
+                    placeholder="/images/logo/logo.png"
+                  />
+                  <label className="inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md border border-input bg-background px-3 py-2 text-xs font-medium hover:bg-accent">
+                    Upload
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={async (e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        const fd = new FormData();
+                        fd.append("file", file);
+                        const res = await fetch("/api/uploads", {
+                          method: "POST",
+                          body: fd,
+                        });
+                        if (res.ok) {
+                          const data = (await res.json()) as { url?: string };
+                          if (data.url) {
+                            setLogoUrl(data.url);
+                            toast.success("Logo uploaded. Click Save Settings to apply.");
+                          }
+                        } else {
+                          toast.error("Failed to upload logo.");
+                        }
+                        e.target.value = "";
+                      }}
+                    />
+                  </label>
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label>Browser Tab Icon (Favicon)</Label>
+                <div className="flex items-center gap-2">
+                  <Input
+                    value={faviconUrl}
+                    onChange={(e) => setFaviconUrl(e.target.value)}
+                    placeholder="/icon.svg"
+                  />
+                  <label className="inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md border border-input bg-background px-3 py-2 text-xs font-medium hover:bg-accent">
+                    Upload
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={async (e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        const fd = new FormData();
+                        fd.append("file", file);
+                        const res = await fetch("/api/uploads", {
+                          method: "POST",
+                          body: fd,
+                        });
+                        if (res.ok) {
+                          const data = (await res.json()) as { url?: string };
+                          if (data.url) {
+                            setFaviconUrl(data.url);
+                            toast.success("Favicon uploaded. Click Save Settings to apply.");
+                          }
+                        } else {
+                          toast.error("Failed to upload favicon.");
+                        }
+                        e.target.value = "";
+                      }}
+                    />
+                  </label>
+                </div>
+              </div>
             </div>
 
             <div className="space-y-1.5">
