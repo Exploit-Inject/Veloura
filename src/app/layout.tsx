@@ -35,6 +35,9 @@ export async function generateMetadata(): Promise<Metadata> {
       template: `%s | ${settings.companyName}`,
     },
     description: "Premium Beauty & Cosmetics E-commerce Platform.",
+    icons: {
+      icon: settings.faviconUrl || "/icon.svg",
+    },
   };
 }
 

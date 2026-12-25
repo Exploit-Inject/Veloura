@@ -9,6 +9,8 @@ import { DEFAULT_COMPANY_NAME } from "@/lib/services/store-settings";
 
 const settingsSchema = z.object({
   companyName: z.string().trim().min(1).max(80).optional().or(z.literal("")),
+  logoUrl: z.string().trim().max(1000).optional().or(z.literal("")),
+  faviconUrl: z.string().trim().max(1000).optional().or(z.literal("")),
   baseDistrict: z.string().trim().min(1).max(60).optional().or(z.literal("")),
   insideDhakaCharge: z.number().min(0),
   outsideDhakaCharge: z.number().min(0),
@@ -39,6 +41,14 @@ export async function GET() {
 
   return NextResponse.json({
     companyName: rawCompanyName || DEFAULT_COMPANY_NAME,
+    logoUrl:
+      typeof supportDoc?.logoUrl === "string" && supportDoc.logoUrl.trim()
+        ? supportDoc.logoUrl.trim()
+        : "/images/logo/logo.png",
+    faviconUrl:
+      typeof supportDoc?.faviconUrl === "string" && supportDoc.faviconUrl.trim()
+        ? supportDoc.faviconUrl.trim()
+        : "/icon.svg",
     baseDistrict:
       typeof shippingDoc?.baseDistrict === "string" && shippingDoc.baseDistrict.trim()
         ? shippingDoc.baseDistrict.trim()
@@ -110,6 +120,8 @@ export async function PUT(request: Request) {
           key: "support",
           companyName:
             parsed.data.companyName?.trim() || DEFAULT_COMPANY_NAME,
+          logoUrl: parsed.data.logoUrl?.trim() || "/images/logo/logo.png",
+          faviconUrl: parsed.data.faviconUrl?.trim() || "/icon.svg",
           whatsappNumber: parsed.data.whatsappNumber ?? "",
           supportEmail: parsed.data.supportEmail ?? "",
           instagramUrl: parsed.data.instagramUrl ?? "",

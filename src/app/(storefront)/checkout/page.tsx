@@ -57,6 +57,7 @@ export default function CheckoutPage() {
 
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
+  const [whatsapp, setWhatsapp] = useState("");
   const [email, setEmail] = useState("");
   const [addressLine, setAddressLine] = useState("");
   const [city, setCity] = useState("Dhaka");
@@ -395,15 +396,27 @@ export default function CheckoutPage() {
               </div>
             </div>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="co-email">Email Address</Label>
-              <Input
-                id="co-email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label htmlFor="co-email">Email Address</Label>
+                <Input
+                  id="co-email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="co-whatsapp">WhatsApp Number (optional)</Label>
+                <Input
+                  id="co-whatsapp"
+                  type="tel"
+                  value={whatsapp}
+                  onChange={(e) => setWhatsapp(e.target.value)}
+                  placeholder="+880 1XXX-XXXXXX"
+                />
+              </div>
             </div>
 
             <div className="space-y-1.5">

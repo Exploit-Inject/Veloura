@@ -24,20 +24,31 @@ import {
 } from "@/components/ui/sheet";
 
 export function StorefrontHeader() {
+  const [logoUrl, setLogoUrl] = useState("/images/logo/logo.png");
   const router = useRouter();
   const { itemCount } = useCart();
   const [query, setQuery] = useState("");
   const [mobileOpen, setMobileOpen] = useState(false);
   const [hotline, setHotline] = useState("");
+  const [supportEmail, setSupportEmail] = useState("");
 
   useEffect(() => {
     let active = true;
     fetch("/api/settings/public")
       .then((r) =>
-        r.ok ? (r.json() as Promise<{ whatsappNumber?: string }>) : null
+        r.ok
+          ? (r.json() as Promise<{
+              whatsappNumber?: string;
+              supportEmail?: string;
+              logoUrl?: string;
+            }>)
+          : null
       )
       .then((d) => {
-        if (active && d?.whatsappNumber) setHotline(d.whatsappNumber);
+        if (!active || !d) return;
+        if (d.whatsappNumber) setHotline(d.whatsappNumber);
+        if (d.supportEmail) setSupportEmail(d.supportEmail);
+        if (d.logoUrl) setLogoUrl(d.logoUrl);
       })
       .catch(() => { });
     return () => {
@@ -56,17 +67,39 @@ export function StorefrontHeader() {
       {/* Top Utility Bar */}
       <div className="bg-primary text-primary-foreground">
         <div className="mx-auto flex h-8 max-w-7xl items-center justify-between px-4 text-[11px] sm:px-6 lg:px-8">
-          <span className="font-medium tracking-wide">
-            Your beauty. Your choice.
-          </span>
+          {hotline ? (
+            <a
+              href={`https://wa.me/${hotline.replace(/[^0-9]/g, "")}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium tracking-wide hover:underline"
+            >
+              WhatsApp: {hotline}
+            </a>
+          ) : (
+            <span className="font-medium tracking-wide">
+              Your beauty. Your choice.
+            </span>
+          )}
           <div className="flex items-center gap-3">
-            <Link href="/contact" className="hover:underline">
-              Contact us
-            </Link>
-            <span className="opacity-40">|</span>
-            <Link href="/faq" className="hover:underline">
-              Help &amp; FAQs
-            </Link>
+            {supportEmail ? (
+              <a
+                href={`mailto:${supportEmail}`}
+                className="font-medium hover:underline"
+              >
+                {supportEmail}
+              </a>
+            ) : (
+              <>
+                <Link href="/contact" className="hover:underline">
+                  Contact us
+                </Link>
+                <span className="opacity-40">|</span>
+                <Link href="/faq" className="hover:underline">
+                  Help &amp; FAQs
+                </Link>
+              </>
+            )}
           </div>
         </div>
       </div>
@@ -91,11 +124,10 @@ export function StorefrontHeader() {
               <SheetHeader className="border-b border-border px-5 py-4 text-left">
                 <SheetTitle className="flex items-center">
                   <Link href="/" className="inline-flex items-center">
-                    <Image
-                      src="/images/logo/logo.png"
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={logoUrl}
                       alt="Volerio"
-                      width={180}
-                      height={58}
                       className="h-12 w-auto object-contain"
                     />
                   </Link>
@@ -176,12 +208,10 @@ export function StorefrontHeader() {
           </Sheet>
 
           <Link href="/" className="flex shrink-0 items-center">
-            <Image
-              src="/images/logo/logo.png"
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={logoUrl}
               alt="Volerio"
-              width={400}
-              height={130}
-              priority
               style={{ height: "90px", width: "auto" }}
               className="object-contain"
             />
@@ -215,17 +245,23 @@ export function StorefrontHeader() {
         {/* Right Utility: Customer Hotline + Account + Wishlist + Cart */}
         <div className="flex items-center gap-2 sm:gap-4">
           {hotline && (
-            <div className="hidden items-center gap-2 xl:flex">
+            <a
+              href={`https://wa.me/${hotline.replace(/[^0-9]/g, "")}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Chat on WhatsApp"
+              className="hidden items-center gap-2 rounded-md px-2 py-1 transition-colors hover:bg-accent xl:flex"
+            >
               <Phone className="h-4 w-4 text-[var(--color-veloura-rose)]" />
               <div className="leading-tight">
                 <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
-                  Customer Hotline
+                  WhatsApp Hotline
                 </p>
                 <p className="text-xs font-semibold text-foreground">
                   {hotline}
                 </p>
               </div>
-            </div>
+            </a>
           )}
 
           <Link
