@@ -13,6 +13,7 @@ import { useCart } from "@/components/storefront/cart-provider";
 
 interface ValidatedCartItem {
   productId: string;
+  size?: string | null;
   available: boolean;
   inStock: boolean;
   availableStock: number;
@@ -117,6 +118,7 @@ export default function CartPage() {
                         {item.name}
                       </Link>
                       <p className="text-sm text-muted-foreground">
+                        {item.size ? `Size: ${item.size} · ` : ""}
                         {formatBDT(item.unitPrice)} each
                       </p>
                       {!item.inStock && (
@@ -134,7 +136,8 @@ export default function CartPage() {
                         onClick={() =>
                           updateQuantity(
                             item.productId,
-                            item.requestedQuantity - 1
+                            item.requestedQuantity - 1,
+                            item.size ?? undefined
                           )
                         }
                         aria-label="Decrease"
@@ -152,7 +155,8 @@ export default function CartPage() {
                         onClick={() =>
                           updateQuantity(
                             item.productId,
-                            item.requestedQuantity + 1
+                            item.requestedQuantity + 1,
+                            item.size ?? undefined
                           )
                         }
                         aria-label="Increase"
@@ -169,7 +173,9 @@ export default function CartPage() {
                       type="button"
                       variant="ghost"
                       size="icon"
-                      onClick={() => removeItem(item.productId)}
+                      onClick={() =>
+                        removeItem(item.productId, item.size ?? undefined)
+                      }
                       aria-label="Remove item"
                     >
                       <Trash2 className="h-4 w-4 text-muted-foreground" />

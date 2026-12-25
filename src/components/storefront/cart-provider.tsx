@@ -12,14 +12,20 @@ export interface CartStorageItem {
   productId: string;
   quantity: number;
   expectedPrice?: number;
+  size?: string;
 }
 
 interface CartContextValue {
   items: CartStorageItem[];
   itemCount: number;
-  addItem: (productId: string, quantity?: number, expectedPrice?: number) => void;
-  updateQuantity: (productId: string, quantity: number) => void;
-  removeItem: (productId: string) => void;
+  addItem: (
+    productId: string,
+    quantity?: number,
+    expectedPrice?: number,
+    size?: string
+  ) => void;
+  updateQuantity: (productId: string, quantity: number, size?: string) => void;
+  removeItem: (productId: string, size?: string) => void;
   clearCart: () => void;
 }
 
@@ -57,9 +63,14 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }, [items, hydrated]);
 
   const addItem = useCallback(
-    (productId: string, quantity = 1, expectedPrice?: number) => {
+    (productId: string, quantity = 1, expectedPrice?: number, size?: string) => {
+      const normalizedSize = size?.trim() || undefined;
       setItems((prev) => {
-        const idx = prev.findIndex((i) => i.productId === productId);
+        const idx = prev.findIndex(
+          (i) =>
+            i.productId === productId &&
+            (i.size ?? "") === (normalizedSize ?? "")
+        );
         if (idx >= 0) {
           const next = [...prev];
           next[idx] = {
@@ -69,26 +80,45 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
           };
           return next;
         }
-        return [...prev, { productId, quantity, expectedPrice }];
+        return [
+          ...prev,
+          { productId, quantity, expectedPrice, size: normalizedSize },
+        ];
       });
     },
     []
   );
 
-  const updateQuantity = useCallback((productId: string, quantity: number) => {
-    setItems((prev) =>
-      quantity <= 0
-        ? prev.filter((i) => i.productId !== productId)
-        : prev.map((i) =>
-            i.productId === productId
-              ? { ...i, quantity: Math.min(99, quantity) }
-              : i
-          )
-    );
-  }, []);
+  const updateQuantity = useCallback(
+    (productId: string, quantity: number, size?: string) => {
+      const normalizedSize = size?.trim() || "";
+      setItems((prev) =>
+        quantity <= 0
+          ? prev.filter(
+              (i) =>
+                !(
+                  i.productId === productId &&
+                  (i.size ?? "") === normalizedSize
+                )
+            )
+          : prev.map((i) =>
+              i.productId === productId && (i.size ?? "") === normalizedSize
+                ? { ...i, quantity: Math.min(99, quantity) }
+                : i
+            )
+      );
+    },
+    []
+  );
 
-  const removeItem = useCallback((productId: string) => {
-    setItems((prev) => prev.filter((i) => i.productId !== productId));
+  const removeItem = useCallback((productId: string, size?: string) => {
+    const normalizedSize = size?.trim() || "";
+    setItems((prev) =>
+      prev.filter(
+        (i) =>
+          !(i.productId === productId && (i.size ?? "") === normalizedSize)
+      )
+    );
   }, []);
 
   const clearCart = useCallback(() => {

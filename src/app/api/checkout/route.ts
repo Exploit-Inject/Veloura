@@ -158,10 +158,27 @@ export async function POST(request: Request) {
       );
     }
 
-    const unitPrice =
+    const selectedSize = parsed.data.items.find(
+      (i) => i.productId === idStr
+    )?.size;
+    const matchedVariant = selectedSize
+      ? updated.sizeVariants?.find(
+          (v) =>
+            v.size.trim().toLowerCase() === selectedSize.trim().toLowerCase()
+        )
+      : undefined;
+
+    const baseUnitPrice =
       updated.salePrice && updated.salePrice < updated.regularPrice
         ? updated.salePrice
         : updated.regularPrice;
+
+    const unitPrice = matchedVariant
+      ? matchedVariant.salePrice &&
+        matchedVariant.salePrice < matchedVariant.regularPrice
+        ? matchedVariant.salePrice
+        : matchedVariant.regularPrice
+      : baseUnitPrice;
     const lineTotal = unitPrice * qty;
     subtotal += lineTotal;
 
@@ -174,7 +191,9 @@ export async function POST(request: Request) {
 
     orderItems.push({
       productId: updated._id,
-      productName: updated.name,
+      productName: selectedSize
+        ? `${updated.name} (${selectedSize})`
+        : updated.name,
       sku: updated.sku,
       slug: updated.slug,
       image: updated.images[0]?.url ?? null,

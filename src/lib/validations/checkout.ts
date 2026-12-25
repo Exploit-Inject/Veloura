@@ -24,6 +24,7 @@ export const checkoutSchema = z.object({
       z.object({
         productId: objectIdStringSchema,
         quantity: z.number().int().min(1).max(99),
+        size: z.string().trim().max(60).optional(),
       })
     )
     .min(1, "At least one item is required"),
